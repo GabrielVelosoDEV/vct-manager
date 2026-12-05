@@ -9,6 +9,17 @@
      jogo caía na fonte de sistema — o que muda a proporção de tudo, porque
      Bebas Neue é condensada e a fonte de sistema não é.
      Gerado por tools/fontes.mjs. Licenças em LICENSES-FONTES.md. -->
+<script>
+/* Se o CSS não chegou (cache do navegador quebrado ou queda do GitHub Pages),
+   a página aparece branca, só com os escudos. Aqui as folhas são pedidas de
+   novo, sem cache, uma vez por sessão. */
+(function(){try{
+  if(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()){sessionStorage.removeItem('vctCssRecarga');return;}
+  if(sessionStorage.getItem('vctCssRecarga'))return;
+  sessionStorage.setItem('vctCssRecarga','1');
+  document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){var n=l.cloneNode();n.href=l.href.split('?')[0]+'?r='+Date.now();l.parentNode.insertBefore(n,l.nextSibling);});
+}catch(e){}})();
+</script>
 <style>
 
 /* ===== src/ui/fontes.css ===== */
