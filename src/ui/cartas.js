@@ -91,6 +91,16 @@ function filtroSelecao(pais,nivel){
      carta  índice de CARTAS a forçar (a revelação mostra a antiga e a nova)
      clique abre a ficha quando true
      selecao código do país: a carta da seleção (cores, bandeira e escudo) */
+/* PNG enviado por você que na verdade tem fundo (cantos opacos): trata como
+   foto comum, em arte cheia */
+function _conferirRecorte(img){
+  try{
+    const cv=document.createElement('canvas');cv.width=cv.height=16;
+    const cx=cv.getContext('2d');cx.drawImage(img,0,0,16,16);
+    const d=cx.getImageData(0,0,16,16).data,a=(x,y)=>d[(y*16+x)*4+3];
+    if(a(0,0)>200&&a(15,0)>200&&a(0,8)>200&&a(15,8)>200){img.classList.remove('recorte');img.classList.add('propria');}
+  }catch(e){}
+}
 function cartaJogador(p,opt){
   opt=opt||{};if(!p)return '';
   const w=opt.w||180;
@@ -105,6 +115,11 @@ function cartaJogador(p,opt){
   const gerado=typeof Rostos!=='undefined'?Rostos.caminho(p):null;
   const cad=cadeiaRetrato(up||p.foto||'',ASSETS.talvez('players',p.nome),gerado,silhuetaCarta());
   const nome=String(p.nome);
+  /* foto que a pessoa subiu (JPEG, com fundo): vira arte cheia na janela da
+     carta, em vez do recorte flutuante dos retratos sem fundo */
+  const propria=/^data:image\/jpe?g/i.test(cad.src);
+  /* foto própria já sem fundo (PNG/WebP transparente): recorte grande, sem vinheta */
+  const recorte=!propria&&/^data:image\/(png|webp)/i.test(cad.src)&&cad.src===(up||p.foto);
   /* nome comprido encolhe para caber na placa */
   const fn=nome.length<=7?9.4:nome.length<=10?8.2:nome.length<=13?6.6:5.4;
   let corSel='',fundoSel='',filtro='',selo='';
@@ -120,8 +135,8 @@ function cartaJogador(p,opt){
     ${opt.clique?`data-p="${p.id}"`:''} style="--w:${w}px;--nx:${g.nx}%;--ny:${g.ny}%;--oy:${g.oy}%;--py:${g.py}%;--ry:${g.ry}%${corSel}"
     title="${esc(nome)} · ${sel?esc(sel.nome)+' · ':''}${mundial?'carta de campeão do mundo ('+p.copa.ouro.join(', ')+')':'carta '+c.nome+' ('+c.min+'–'+Math.min(c.max,99)+')'}">
     <div class="carta-fundo">${sel?fundoSel:time?`<img class="carta-escudo" alt="" src="${ASSETS.logo(time)}" onerror="this.remove()">`:''}</div>
-    <img class="carta-foto" alt="" loading="lazy" src="${cad.src}"
-      onload="this.classList.add('opaca')" onerror="${cad.on}">
+    <img class="carta-foto${propria?' propria':recorte?' recorte':''}" alt="" loading="lazy" src="${cad.src}"
+      ${propria?'':recorte?`onload="_conferirRecorte(this)"`:`onload="this.classList.add('opaca')"`} onerror="${cad.on}">
     <img class="carta-moldura" alt="" src="${ASSETS.carta(c)}"${filtro} onerror="this.classList.add('sem')">${selo}
     <div class="carta-ov">${o}</div><div class="carta-ovr">OVR</div>
     <div class="carta-nome" style="font-size:${fn}cqw">${esc(nome)}</div>

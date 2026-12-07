@@ -19,14 +19,44 @@ function fotoDoArquivo(file){
     if(!ehImagem)return rej(new Error('Escolha um arquivo de imagem (JPG, PNG ou WebP).'));
     const fr=new FileReader();
     fr.onload=()=>{const im=new Image();im.onload=()=>{
-      const W=240,H=300,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+      const W=360,H=450;
+      /* PNG/WebP já recortado (fundo transparente): mantém a transparência e
+         vira o recorte que flutua na carta, como os jogadores do jogo */
+      const rec=_recorteTransparente(im);
+      if(rec){
+        const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+        const e=Math.min(W/rec.w,H/rec.h),w=rec.w*e,h=rec.h*e;
+        cv.getContext('2d').drawImage(im,rec.x,rec.y,rec.w,rec.h,(W-w)/2,H-h,w,h);
+        return res(cv.toDataURL('image/png'));
+      }
+      /* foto comum: recorte 4:5 puxado para cima (o rosto costuma estar no
+         terço de cima) — na carta ela preenche a janela inteira */
+      const cv=document.createElement('canvas');cv.width=W;cv.height=H;
       const e=Math.max(W/im.width,H/im.height),w=im.width*e,h=im.height*e;
       const cx=cv.getContext('2d');cx.fillStyle='#0F1923';cx.fillRect(0,0,W,H);
-      cx.drawImage(im,(W-w)/2,(H-h)/2.6,w,h);
-      res(cv.toDataURL('image/jpeg',0.86));};
+      cx.drawImage(im,(W-w)/2,(H-h)/3.2,w,h);
+      res(cv.toDataURL('image/jpeg',0.9));};
       im.onerror=()=>rej(new Error('Não deu para ler essa imagem. Formatos como HEIC (foto de iPhone) precisam ser convertidos para JPG.'));im.src=fr.result;};
     fr.onerror=()=>rej(new Error('Falha ao ler o arquivo.'));fr.readAsDataURL(file);
   });
+}
+/* a imagem tem fundo transparente? (borda quase toda transparente) →
+   caixa do que não é transparente; senão null */
+function _recorteTransparente(im){
+  try{
+    const S=160,k=Math.min(1,S/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const cx=cv.getContext('2d');cx.drawImage(im,0,0,w,h);
+    const d=cx.getImageData(0,0,w,h).data, a=(x,y)=>d[(y*w+x)*4+3];
+    let borda=0,transp=0;
+    for(let x=0;x<w;x++)for(const y of [0,h-1]){borda++;if(a(x,y)<40)transp++;}
+    for(let y=0;y<h;y++)for(const x of [0,w-1]){borda++;if(a(x,y)<40)transp++;}
+    if(transp/borda<0.45)return null;
+    let x0=w,y0=h,x1=-1,y1=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a(x,y)>=40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    if(x1<0)return null;
+    return{x:x0/k,y:y0/k,w:(x1-x0+1)/k,h:(y1-y0+1)/k};
+  }catch(e){return null;}
 }
 function telaNovoJogo(){
   const val=edValidar();

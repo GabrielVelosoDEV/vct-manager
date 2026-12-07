@@ -5997,3 +5997,16 @@ td.pos .med.m1{background:linear-gradient(135deg,#ffe08a,#c9962d)}td.pos .med.m2
 .rj-agora{display:flex;flex-direction:column;gap:4px;font-size:11.5px}
 .rj-agora .btn{justify-content:center}
 .rj-agora .btn svg{width:13px;height:13px}
+
+/* ---------- foto própria (JPEG com fundo) na carta: arte cheia na janela ----------
+   O recorte flutuante é para retrato sem fundo; uma foto comum ali vira um
+   quadrado colado. Aqui ela preenche a janela da moldura e some em degradê
+   na placa do nome. */
+.carta-foto.propria{left:7.5%;width:85%;top:5%;bottom:auto;height:79.5%;aspect-ratio:auto;
+  object-fit:cover;object-position:50% 22%;filter:saturate(1.04) contrast(1.04);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 70%,transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 70%,transparent 100%)}
+.carta.c-worldchampions .carta-foto.propria{left:13%;width:74%;top:12%;height:66%}
+.carta-foto.recorte{left:8%;width:84%;bottom:14.5%;aspect-ratio:4/5;object-fit:contain;object-position:50% 100%;
+  -webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 100%);
+          mask-image:linear-gradient(180deg,#000 84%,transparent 100%)}
