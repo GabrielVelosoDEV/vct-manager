@@ -60,6 +60,13 @@ for(const[fam,peso,arq]of FACES){
   css+=`@font-face{font-family:'${fam}';font-style:normal;font-weight:${peso};font-display:swap;`
      +`src:url(data:font/woff2;base64,${buf.toString('base64')}) format('woff2')}\n`;
 }
+/* Liquid VCT: títulos em Inter 700 sob o nome 'VCT Display', um pouco menor
+   para caber onde a Bebas Neue cabia (a Bebas fica nos números grandes) */
+{
+  const buf=readFileSync(mod('@fontsource/inter/files/inter-latin-700-normal.woff2'));
+  css+=`\n@font-face{font-family:'VCT Display';font-style:normal;font-weight:400 900;font-display:swap;size-adjust:84%;`
+     +`src:url(data:font/woff2;base64,${buf.toString('base64')}) format('woff2')}\n`;
+}
 writeFileSync(resolve(raiz,'src/ui/fontes.css'),css);
 writeFileSync(resolve(raiz,'LICENSES-FONTES.md'),
   `# Licenças das fontes embutidas\n\nO jogo embute Inter, Bebas Neue e JetBrains Mono em\n`+

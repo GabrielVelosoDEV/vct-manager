@@ -6,7 +6,7 @@
 #gpCamada,#gpCamada *{box-sizing:border-box;margin:0;padding:0}
 #gpCamada{height:100%;overflow:hidden}
 #gpCamada{background:var(--bg);color:var(--tx);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-#gpCamada h1,#gpCamada h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1}
+#gpCamada h1,#gpCamada h2{font-family:'VCT Display',Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1}
 #gpCamada .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #gpCamada button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 #gpCamada button:focus-visible,#gpCamada a:focus-visible,#gpCamada input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -31,7 +31,7 @@
 #gpCamada .gp-mapas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 #gpCamada .gp-mapa{position:relative;text-align:left;padding:10px 10px 10px 46px;background:var(--panel2);border:1px solid var(--line2);min-height:54px}
 #gpCamada .gp-mapa i{position:absolute;left:10px;top:10px;width:26px;height:34px;background:linear-gradient(135deg,var(--c1) 0 55%,var(--c2) 55% 80%,var(--c3) 80%);clip-path:polygon(0 0,100% 0,100% 80%,80% 100%,0 100%)}
-#gpCamada .gp-mapa b{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
+#gpCamada .gp-mapa b{display:block;font-family:'VCT Display',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
 #gpCamada .gp-mapa span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
 #gpCamada .gp-mapa.on,#gpCamada .gp-op.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#22222e}
 #gpCamada .gp-mapa:hover,#gpCamada .gp-op:hover{border-color:var(--tx2)}
@@ -49,7 +49,7 @@
 #gpCamada .gp-teclas{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:grid;gap:6px}
 #gpCamada kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--panel2);font-family:'JetBrains Mono',monospace;font-size:11px;text-align:center}
 #gpCamada .gp-acoes{display:flex;gap:10px;justify-content:center;margin-top:20px}
-#gpCamada .gp-jogar{background:var(--red);color:#fff;font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;letter-spacing:.08em;padding:10px 46px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
+#gpCamada .gp-jogar{background:var(--red);color:#fff;font-family:'VCT Display',Impact,sans-serif;font-size:26px;letter-spacing:.08em;padding:10px 46px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
 #gpCamada .gp-jogar:hover{filter:brightness(1.1)}
 #gpCamada .gp-sec-bt{border:1px solid var(--line2);padding:10px 22px;color:var(--tx2)}
 #gpCamada .gp-sec-bt:hover{color:var(--tx);border-color:var(--tx2)}
@@ -76,11 +76,11 @@
 #gpCamada .gp-modo{font-size:12px;color:var(--tx2);padding-bottom:4px}
 #gpCamada .gp-modo em{color:var(--red);font-style:normal;font-weight:600}
 #gpCamada .gp-arma{position:absolute;right:18px;bottom:16px;text-align:right}
-#gpCamada .gp-arma-n{font-family:'Bebas Neue',Impact,sans-serif;font-size:22px;letter-spacing:.06em}
+#gpCamada .gp-arma-n{font-family:'VCT Display',Impact,sans-serif;font-size:22px;letter-spacing:.06em}
 #gpCamada .gp-mun b{font-size:34px;line-height:1}
 #gpCamada .gp-mun span{color:var(--dim);font-size:16px;margin-left:4px}
 #gpCamada .gp-arma .gp-dim{font-size:11px}
-#gpCamada .gp-faixa{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',Impact,sans-serif;font-size:46px;letter-spacing:.08em;opacity:0;transition:opacity .2s;color:#fff}
+#gpCamada .gp-faixa{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-family:'VCT Display',Impact,sans-serif;font-size:46px;letter-spacing:.08em;opacity:0;transition:opacity .2s;color:#fff}
 #gpCamada .gp-faixa.on{opacity:1}
 #gpCamada .gp-faixa.ok{color:var(--teal)}
 #gpCamada .gp-faixa.no{color:var(--red)}
@@ -105,7 +105,7 @@
 #gpCamada .gp-ag.img{border-color:rgba(24,229,180,.55)}
 #gpCamada .gp-ag.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#22222e}
 #gpCamada .gp-ag-r{width:40px;height:40px;object-fit:cover;background:#0f1923}
-#gpCamada .gp-ini{display:grid;place-items:center;font-family:'Bebas Neue',Impact,sans-serif;font-size:18px;color:var(--tx2);letter-spacing:.04em}
+#gpCamada .gp-ini{display:grid;place-items:center;font-family:'VCT Display',Impact,sans-serif;font-size:18px;color:var(--tx2);letter-spacing:.04em}
 #gpCamada .gp-nota{font-size:12px;margin:6px 0 10px}
 #gpCamada .gp-rival{display:flex;gap:10px;align-items:center;font-size:13px}
 #gpCamada .gp-rival select{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);padding:6px 8px;font-family:inherit}
@@ -199,7 +199,7 @@
 #gpCamada .gp-item:hover:not([disabled]){border-color:var(--tx2);background:#223345}
 #gpCamada .gp-item img{height:34px;max-width:100%;object-fit:contain;margin-bottom:4px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 #gpCamada .gp-item-sem{display:block;height:34px}
-#gpCamada .gp-item b{font-family:'Bebas Neue',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
+#gpCamada .gp-item b{font-family:'VCT Display',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
 #gpCamada .gp-item span{font-size:12px;color:var(--tx2)}
 #gpCamada .gp-item em{position:absolute;bottom:8px;right:10px;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
 #gpCamada .gp-item.tem{border-color:var(--teal);background:rgba(24,229,180,.08)}
@@ -228,3 +228,42 @@
 #gpCamada .gp-loja-time em{font-style:normal;color:var(--dim)}
 #gpCamada .gp-loja-r{width:24px;height:24px;object-fit:cover;border-radius:2px}
 #gpCamada .gp-loja-nota{font-size:11.5px;margin-top:10px}
+#gpCamada /* ============================================================
+   LIQUID VCT na gameplay: cantos macios e vidro no HUD.
+   O HUD fica por cima do mapa: vidro claro (o mapa aparece borrado
+   por trás) e texto forte. Os números grandes voltam para a Bebas.
+   ============================================================ */
+h1,#gpCamada h2{font-family:'VCT Display','Inter',sans-serif;font-weight:700;letter-spacing:-.005em}
+#gpCamada .gp-placar>span,#gpCamada .gp-vida b,#gpCamada .gp-mun b,#gpCamada .gp-loja-tempo b,#gpCamada .gp-nums b{font-family:'Bebas Neue','VCT Display',sans-serif;font-weight:400;letter-spacing:.02em}
+#gpCamada .gp-mapa b,#gpCamada .gp-item b,#gpCamada .gp-arma-n,#gpCamada .gp-ini{letter-spacing:0}
+#gpCamada .gp-sec,#gpCamada .gp-fim-in,#gpCamada .gp-loja-in{border-radius:22px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 140px),rgba(20,30,41,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 60px -20px rgba(0,0,0,.75)}
+#gpCamada .gp-loja-in{border-top:1px solid rgba(255,255,255,.18);backdrop-filter:blur(24px) saturate(160%)}
+#gpCamada .gp-mapa,#gpCamada .gp-op,#gpCamada .gp-ag,#gpCamada .gp-item,#gpCamada .gp-nums div,#gpCamada .gp-loja-time span{border-radius:14px;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.05)}
+#gpCamada .gp-mapa i{clip-path:none;border-radius:8px}
+#gpCamada .gp-dicas li{border-radius:12px}
+#gpCamada .gp-volta,#gpCamada .gp-sec-bt,#gpCamada .gp-hab-bt button,#gpCamada #gpTimeA,#gpCamada #gpTimeB,#gpCamada .gp-rival select{border-radius:12px}
+#gpCamada .gp-jogar{clip-path:none;border-radius:16px;letter-spacing:.01em;font-size:22px;
+  background:linear-gradient(180deg,#FF6672,#FF4655 55%,#EC3A4A);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px -10px rgba(255,70,85,.8)}
+#gpCamada kbd{border-radius:6px}
+#gpCamada .gp-vidro{background:rgba(6,10,15,.5);backdrop-filter:blur(12px) saturate(140%)}
+#gpCamada .gp-loja{background:rgba(6,10,15,.5);backdrop-filter:blur(10px) saturate(140%)}
+#gpCamada /* HUD em vidro claro */
+.gp-placar{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:rgba(12,19,27,.5);
+  backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px -12px rgba(0,0,0,.7)}
+#gpCamada .gp-pl-eu,#gpCamada .gp-pl-ele{border-color:rgba(255,255,255,.1)}
+#gpCamada .gp-kf{border-radius:999px;border-left:0;background:rgba(12,19,27,.55);backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);padding:4px 12px}
+#gpCamada .gp-kf.meu{box-shadow:inset 0 0 0 1px rgba(24,229,180,.55)}
+#gpCamada .gp-kf.morri{box-shadow:inset 0 0 0 1px rgba(255,70,85,.55)}
+#gpCamada .gp-hab,#gpCamada .gp-loja-hab-ic{border-radius:12px;background:rgba(12,19,27,.55);border-color:rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(160%)}
+#gpCamada .gp-hud-r,#gpCamada .gp-ag-r,#gpCamada .gp-es-r,#gpCamada .gp-loja-r{border-radius:50%}
+#gpCamada .gp-espec{border-radius:18px;border-color:rgba(255,255,255,.12);background:rgba(12,19,27,.55);backdrop-filter:blur(18px) saturate(160%)}
+#gpCamada .gp-es-l{border-left:0;border-radius:10px}
+#gpCamada .gp-es-l.ta{box-shadow:inset 3px 0 0 #5aa9ff}
+#gpCamada .gp-es-l.tb{box-shadow:inset 3px 0 0 #ff4655}
+#gpCamada .gp-es-hp,#gpCamada .gp-es-hp i{border-radius:3px}
+#gpCamada .gp-rounds i{border-radius:4px}
+#gpCamada .gp-esc-ic{clip-path:none;border-radius:8px 8px 14px 14px}
+#gpCamada .gp-faixa{letter-spacing:.02em}

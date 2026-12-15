@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--tx);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-h1,h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1}
+h1,h2{font-family:'VCT Display',Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1}
 .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -33,7 +33,7 @@ body.gp-jogando #gpTela{cursor:none}
 .gp-mapas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .gp-mapa{position:relative;text-align:left;padding:10px 10px 10px 46px;background:var(--panel2);border:1px solid var(--line2);min-height:54px}
 .gp-mapa i{position:absolute;left:10px;top:10px;width:26px;height:34px;background:linear-gradient(135deg,var(--c1) 0 55%,var(--c2) 55% 80%,var(--c3) 80%);clip-path:polygon(0 0,100% 0,100% 80%,80% 100%,0 100%)}
-.gp-mapa b{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
+.gp-mapa b{display:block;font-family:'VCT Display',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
 .gp-mapa span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
 .gp-mapa.on,.gp-op.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#22222e}
 .gp-mapa:hover,.gp-op:hover{border-color:var(--tx2)}
@@ -51,7 +51,7 @@ body.gp-jogando #gpTela{cursor:none}
 .gp-teclas{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:grid;gap:6px}
 kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--panel2);font-family:'JetBrains Mono',monospace;font-size:11px;text-align:center}
 .gp-acoes{display:flex;gap:10px;justify-content:center;margin-top:20px}
-.gp-jogar{background:var(--red);color:#fff;font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;letter-spacing:.08em;padding:10px 46px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
+.gp-jogar{background:var(--red);color:#fff;font-family:'VCT Display',Impact,sans-serif;font-size:26px;letter-spacing:.08em;padding:10px 46px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
 .gp-jogar:hover{filter:brightness(1.1)}
 .gp-sec-bt{border:1px solid var(--line2);padding:10px 22px;color:var(--tx2)}
 .gp-sec-bt:hover{color:var(--tx);border-color:var(--tx2)}
@@ -79,11 +79,11 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px 
 .gp-modo{font-size:12px;color:var(--tx2);padding-bottom:4px}
 .gp-modo em{color:var(--red);font-style:normal;font-weight:600}
 .gp-arma{position:absolute;right:18px;bottom:16px;text-align:right}
-.gp-arma-n{font-family:'Bebas Neue',Impact,sans-serif;font-size:22px;letter-spacing:.06em}
+.gp-arma-n{font-family:'VCT Display',Impact,sans-serif;font-size:22px;letter-spacing:.06em}
 .gp-mun b{font-size:34px;line-height:1}
 .gp-mun span{color:var(--dim);font-size:16px;margin-left:4px}
 .gp-arma .gp-dim{font-size:11px}
-.gp-faixa{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',Impact,sans-serif;font-size:46px;letter-spacing:.08em;opacity:0;transition:opacity .2s;color:#fff}
+.gp-faixa{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);font-family:'VCT Display',Impact,sans-serif;font-size:46px;letter-spacing:.08em;opacity:0;transition:opacity .2s;color:#fff}
 .gp-faixa.on{opacity:1}
 .gp-faixa.ok{color:var(--teal)}
 .gp-faixa.no{color:var(--red)}
@@ -110,7 +110,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px 
 .gp-ag.img{border-color:rgba(24,229,180,.55)}
 .gp-ag.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#22222e}
 .gp-ag-r{width:40px;height:40px;object-fit:cover;background:#0f1923}
-.gp-ini{display:grid;place-items:center;font-family:'Bebas Neue',Impact,sans-serif;font-size:18px;color:var(--tx2);letter-spacing:.04em}
+.gp-ini{display:grid;place-items:center;font-family:'VCT Display',Impact,sans-serif;font-size:18px;color:var(--tx2);letter-spacing:.04em}
 .gp-nota{font-size:12px;margin:6px 0 10px}
 .gp-rival{display:flex;gap:10px;align-items:center;font-size:13px}
 .gp-rival select{background:var(--panel2);color:var(--tx);border:1px solid var(--line2);padding:6px 8px;font-family:inherit}
@@ -202,7 +202,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px 
 .gp-item:hover:not([disabled]){border-color:var(--tx2);background:#223345}
 .gp-item img{height:34px;max-width:100%;object-fit:contain;margin-bottom:4px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .gp-item-sem{display:block;height:34px}
-.gp-item b{font-family:'Bebas Neue',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
+.gp-item b{font-family:'VCT Display',Impact,sans-serif;font-size:20px;font-weight:400;letter-spacing:.05em;line-height:1}
 .gp-item span{font-size:12px;color:var(--tx2)}
 .gp-item em{position:absolute;bottom:8px;right:10px;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
 .gp-item.tem{border-color:var(--teal);background:rgba(24,229,180,.08)}
@@ -231,3 +231,42 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px 
 .gp-loja-time em{font-style:normal;color:var(--dim)}
 .gp-loja-r{width:24px;height:24px;object-fit:cover;border-radius:2px}
 .gp-loja-nota{font-size:11.5px;margin-top:10px}
+
+/* ============================================================
+   LIQUID VCT na gameplay: cantos macios e vidro no HUD.
+   O HUD fica por cima do mapa: vidro claro (o mapa aparece borrado
+   por trás) e texto forte. Os números grandes voltam para a Bebas.
+   ============================================================ */
+h1,h2{font-family:'VCT Display','Inter',sans-serif;font-weight:700;letter-spacing:-.005em}
+.gp-placar>span,.gp-vida b,.gp-mun b,.gp-loja-tempo b,.gp-nums b{font-family:'Bebas Neue','VCT Display',sans-serif;font-weight:400;letter-spacing:.02em}
+.gp-mapa b,.gp-item b,.gp-arma-n,.gp-ini{letter-spacing:0}
+.gp-sec,.gp-fim-in,.gp-loja-in{border-radius:22px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 140px),rgba(20,30,41,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 60px -20px rgba(0,0,0,.75)}
+.gp-loja-in{border-top:1px solid rgba(255,255,255,.18);backdrop-filter:blur(24px) saturate(160%)}
+.gp-mapa,.gp-op,.gp-ag,.gp-item,.gp-nums div,.gp-loja-time span{border-radius:14px;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.05)}
+.gp-mapa i{clip-path:none;border-radius:8px}
+.gp-dicas li{border-radius:12px}
+.gp-volta,.gp-sec-bt,.gp-hab-bt button,#gpTimeA,#gpTimeB,.gp-rival select{border-radius:12px}
+.gp-jogar{clip-path:none;border-radius:16px;letter-spacing:.01em;font-size:22px;
+  background:linear-gradient(180deg,#FF6672,#FF4655 55%,#EC3A4A);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px -10px rgba(255,70,85,.8)}
+kbd{border-radius:6px}
+.gp-vidro{background:rgba(6,10,15,.5);backdrop-filter:blur(12px) saturate(140%)}
+.gp-loja{background:rgba(6,10,15,.5);backdrop-filter:blur(10px) saturate(140%)}
+/* HUD em vidro claro */
+.gp-placar{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:rgba(12,19,27,.5);
+  backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px -12px rgba(0,0,0,.7)}
+.gp-pl-eu,.gp-pl-ele{border-color:rgba(255,255,255,.1)}
+.gp-kf{border-radius:999px;border-left:0;background:rgba(12,19,27,.55);backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);padding:4px 12px}
+.gp-kf.meu{box-shadow:inset 0 0 0 1px rgba(24,229,180,.55)}
+.gp-kf.morri{box-shadow:inset 0 0 0 1px rgba(255,70,85,.55)}
+.gp-hab,.gp-loja-hab-ic{border-radius:12px;background:rgba(12,19,27,.55);border-color:rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(160%)}
+.gp-hud-r,.gp-ag-r,.gp-es-r,.gp-loja-r{border-radius:50%}
+.gp-espec{border-radius:18px;border-color:rgba(255,255,255,.12);background:rgba(12,19,27,.55);backdrop-filter:blur(18px) saturate(160%)}
+.gp-es-l{border-left:0;border-radius:10px}
+.gp-es-l.ta{box-shadow:inset 3px 0 0 #5aa9ff}.gp-es-l.tb{box-shadow:inset 3px 0 0 #ff4655}
+.gp-es-hp,.gp-es-hp i{border-radius:3px}
+.gp-rounds i{border-radius:4px}
+.gp-esc-ic{clip-path:none;border-radius:8px 8px 14px 14px}
+.gp-faixa{letter-spacing:.02em}
