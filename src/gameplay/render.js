@@ -538,7 +538,9 @@ GP._sprite = function (g, o, cor, t, quadro) {
   g.restore();
   g.save(); g.translate(o.x, pesY);
   if (esq) g.scale(-1, 1);
-  if (GP.ARTE_PIXEL) g.imageSmoothingEnabled = false;
+  /* pixel: sem suavização quando o desenho aumenta; quando diminui (tela
+     pequena, zoom longe) a suavização evita sumir com linhas de pixel */
+  if (GP.ARTE_PIXEL) g.imageSmoothingEnabled = Math.abs(g.getTransform().a) * ent.h * k / img.naturalHeight < 0.98;
   if (quadro === 'caido') g.drawImage(img, -ent.cx * k, -ent.py * k, ent.w * k, ent.h * k);
   else g.drawImage(img, -ent.px * k, -ent.py * k, ent.w * k, ent.h * k);
   g.restore();

@@ -21,12 +21,13 @@ atualiza `data/gameplay/imagens.js`. Não mexa em `pronto/` à mão.
 
 ## Arte pixel (branch `arte-pixel`, em teste)
 
-Medidas do jogo, para gerar ou desenhar no tamanho certo (grade de 16 px por metro,
-a mesma do mapa — `GP.PX_M`):
+Medidas do jogo, para gerar ou desenhar no tamanho certo (texturas na grade de 16 px
+por metro, a mesma do mapa — `GP.PX_M`; bonecos com o dobro, quase 1:1 com a tela,
+porque em 36 px o rosto e os detalhes viram borrão):
 
 | Peça | Tamanho na grade | Na tela (1920 px de largura, ~29 px/m) |
 |------|------------------|----------------------------------------|
-| Boneco, quadro `parado` | 36 px de altura (+1 px de contorno) | ~67 px |
+| Boneco, quadro `parado` | 72 px de altura (+1 px de contorno) — quase 1:1 com a tela | ~67 px |
 | Piso (repete a cada 3,5 m) | 56 × 56 | ~102 px |
 | Parede (repete a cada 3 m) | 48 × 48 | ~88 px |
 | Ícone de habilidade | 32 × 32 | — |
@@ -39,6 +40,11 @@ a mesma do mapa — `GP.PX_M`):
   em `pixel/_comparacao/`. Os mapas usam a paleta-mestre; cada agente usa 24 cores
   próprias (as mesmas em todos os quadros dele).
 - `agente <id>` e `textura <mapa>` convertem outros.
+- `animacao <agente> <folha.png> <quadros> [passo|tiro|...]` traz uma animação nova
+  (SpriteCook ou feita à mão): folha com os quadros lado a lado, personagem no mesmo
+  lugar em todos. Vira `passo1..N` na grade e na paleta do agente, com os pés na mesma
+  âncora em todos os quadros (`ancoras.json`), e a folha original fica em `fontes/`.
+  Os quadros que vieram assim não são sobrescritos pelo `todos`.
 - No jogo, `?pixel=1` no endereço liga o modo pixel (desenho sem suavização e as
   imagens de `pixel/` onde houver); `?pixel=0` desliga. Fica lembrado.
 - Arte nova feita já em pixel (SpriteCook, PixelLab, à mão): mande no tamanho da
