@@ -317,9 +317,11 @@ GP.desenharMapa = function (m) {
     const camada = dados => { const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; cv.getContext('2d').putImageData(dados, 0, 0); return cv; };
     const padrao = (im, metros) => { const p = g.createPattern(im, 'repeat'); const k = metros * S / im.width; p.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0])); return p; };
     const esc = GP.TEXTURA_ESCALA[m.nome] || {};
+    g.imageSmoothingEnabled = !GP.ARTE_PIXEL;
     g.fillStyle = padrao(tx.piso, esc.piso || GP.TEXTURA_PISO_M); g.fillRect(0, 0, TW, TH);
     const pa2 = document.createElement('canvas'); pa2.width = TW; pa2.height = TH;
     const pg = pa2.getContext('2d');
+    pg.imageSmoothingEnabled = !GP.ARTE_PIXEL;
     pg.fillStyle = padrao(tx.parede, esc.parede || GP.TEXTURA_PAREDE_M); pg.fillRect(0, 0, TW, TH);
     pg.globalCompositeOperation = 'destination-in'; pg.drawImage(camada(mk), 0, 0);
     g.drawImage(pa2, 0, 0);
@@ -387,7 +389,7 @@ GP.render = function (R, J, cam, ui) {
   /* mapa */
   const vw = Wc / esc, vh = Hc / esc;
   const sx = (cam.x - vw / 2) * S, sy = (cam.y - vh / 2) * S;
-  g.imageSmoothingEnabled = true;
+  g.imageSmoothingEnabled = !GP.ARTE_PIXEL;
   const pt = R.arte.pintura;
   if (pt) {
     g.drawImage(pt.img, (pt.x0 - cam.x) * esc + Wc / 2, (pt.y0 - cam.y) * esc + Hc / 2, pt.larg * esc, pt.alt * esc);
@@ -517,7 +519,7 @@ GP._sprite = function (g, o, cor, t, quadro) {
   const img = GP.imagem(ent.src);
   if (!img) return false;
   const ref = GP.agenteImg(o.agente, 'parado') || ent;
-  const k = GP.BONECO_ALTURA_M / ref.h;
+  const k = GP.BONECO_ALTURA_M / (ref.hRef || ref.h);
   const esq = Math.cos(o.ang) < 0;
   const pesY = o.y + (quadro === 'caido' ? 0.25 : GP.BONECO_PES_M);
   /* sombra e anel do time nos pés */
@@ -536,6 +538,7 @@ GP._sprite = function (g, o, cor, t, quadro) {
   g.restore();
   g.save(); g.translate(o.x, pesY);
   if (esq) g.scale(-1, 1);
+  if (GP.ARTE_PIXEL) g.imageSmoothingEnabled = false;
   if (quadro === 'caido') g.drawImage(img, -ent.cx * k, -ent.py * k, ent.w * k, ent.h * k);
   else g.drawImage(img, -ent.px * k, -ent.py * k, ent.w * k, ent.h * k);
   g.restore();

@@ -21,10 +21,22 @@ GP.AGENTES = {};
 
 /* ---------- imagens ---------- */
 GP.IMG = {cache: {}, tintas: {}};
+/* Modo pixel (piloto da arte pixel, tools/pixelar.py): ?pixel=1 no endereço
+   liga, ?pixel=0 desliga, e fica lembrado. Desligado, nada muda. */
+GP.ARTE_PIXEL = (function () {
+  try {
+    const m = /[?&]pixel=([01])/.exec(location.search);
+    if (m) localStorage.setItem('vct-arte-pixel', m[1]);
+    return localStorage.getItem('vct-arte-pixel') === '1';
+  } catch (e) { return false; }
+})();
+GP.pixel = () => (GP.ARTE_PIXEL && typeof IMAGENS_PIXEL !== 'undefined' ? IMAGENS_PIXEL : null);
 GP.manifesto = () => (typeof IMAGENS_GAMEPLAY !== 'undefined' ? IMAGENS_GAMEPLAY : {agentes: {}, armas: {}, efeitos: {}, objetos: {}, texturas: {}});
 /* a <img> de um arquivo (criada na primeira vez); null enquanto não carregou */
 GP.imagem = function (src) {
   if (!src || typeof Image === 'undefined') return null;
+  const px = GP.pixel();
+  if (px && px.trocas[src]) src = px.trocas[src];
   let im = GP.IMG.cache[src];
   if (!im) { im = GP.IMG.cache[src] = new Image(); im.src = src; }
   return im.complete && im.naturalWidth ? im : null;
@@ -33,7 +45,11 @@ GP.temImagem = (grupo, id, peca) => {
   const g = GP.manifesto()[grupo] || {};
   return peca ? !!(g[id] && g[id][peca]) : !!g[id];
 };
-GP.agenteImg = (id, peca) => ((GP.manifesto().agentes || {})[id] || {})[peca] || null;
+GP.agenteImg = (id, peca) => {
+  const px = GP.pixel(), p = px && px.agentes[id];
+  if (p && p[peca]) return p[peca];
+  return ((GP.manifesto().agentes || {})[id] || {})[peca] || null;
+};
 /* pré-carrega tudo de um agente (para não piscar no primeiro quadro) */
 GP.precarregarAgente = function (id) {
   const a = (GP.manifesto().agentes || {})[id]; if (!a) return;
