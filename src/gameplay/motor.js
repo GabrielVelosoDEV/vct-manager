@@ -563,6 +563,12 @@ GP._fluxoDoRound = function (J, dt) {
   if (R.fase === 'pre' && J.t >= R.ate) { R.fase = 'ativo'; R.ate = J.t + J.duracaoRound; R.inicio = J.t; }
   if (R.fase === 'ativo') {
     if (J.modo === 'alvos') {
+      /* campo livre (hub de teste): cargas e ultimate sempre cheias */
+      if (J.livre) {
+        const e = J.eu, Hb = GP.HABS && GP.HABS[e.agente];
+        e.pontosUlt = Math.max(e.pontosUlt || 0, GP.PONTOS_ULT || 5);
+        if (Hb && e.cargas) for (const k of ['c', 'q', 'e', 'x']) if (Hb[k] && Hb[k].cargas) e.cargas[k] = Hb[k].cargas;
+      }
       /* treino: alvo abatido volta em outro lugar */
       for (const b of J.ents) if (b.bot && !b.vivo && J.t - (b._morreuEm || (b._morreuEm = J.t)) > 0.6) {
         for (let t = 0; t < 400; t++) {

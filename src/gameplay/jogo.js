@@ -77,7 +77,9 @@ GP._agenteDoRival = function () {
 
 /* ---------- menu ---------- */
 GP.menu = function () {
+  if (GP.UI.hub && GP.hub) return GP.hub();
   const o = GP.UI.opc, a = GP.UI.atribEu;
+  if (o.modo === 'livre') o.modo = 'alvos';
   const bt = (grupo, val, rot, sub) => `<button class="gp-op ${o[grupo] === val ? 'on' : ''}" data-op="${grupo}" data-val="${val}"><b>${escGP(rot)}</b>${sub ? `<span>${escGP(sub)}</span>` : ''}</button>`;
   const mapas = Object.keys(GP.NOME_MAPA).sort().map(k => {
     const t = GP.TEMAS[k];
@@ -129,7 +131,7 @@ GP.menu = function () {
           <p class="gp-dim">Correndo, o tiro abre. Pare (solte as teclas ou segure Shift) antes de atirar e dê rajadas curtas. O inimigo só aparece quando faz barulho (correndo, atirando, usando habilidade) ou quando é revelado. No Shift você não faz barulho, mas anda devagar e mira pior.</p></div>
       </div>`}
     </div>
-    <div class="gp-acoes"><button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
+    <div class="gp-acoes">${GP.hub ? `<button class="gp-op gp-pixel" id="gpHubBt"><b>Hub de teste</b><span>agentes</span></button>` : ''}<button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
   </div>`;
   $gp('#gpMenu').hidden = false;
   document.querySelectorAll('#gpMenu [data-op]').forEach(el => el.onclick = () => {
@@ -148,6 +150,7 @@ GP.menu = function () {
   if ($gp('#gpEvoluir')) $gp('#gpEvoluir').onclick = () => { o.evoluir = o.evoluir === false; GP._salvarOpc(); GP.menu(); };
   if ($gp('#gpZerarCarreira')) $gp('#gpZerarCarreira').onclick = () => {
     GP.UI.carreira = null; o.nivelEu = o.nivelEu in GP.NIVEIS ? o.nivelEu : 'tier2'; GP.UI.atribEu = {...GP.NIVEIS[o.nivelEu].a}; GP._salvarOpc(); GP.menu(); };
+  if ($gp('#gpHubBt')) $gp('#gpHubBt').onclick = () => { GP.UI.hub = true; GP.menu(); };
   $gp('#gpPixel').onclick = () => { GP.ligarPixel(!GP.ARTE_PIXEL); GP.menu(); };
   $gp('#gpJogar').onclick = GP.comecar;
 };
@@ -187,12 +190,14 @@ GP.comecar = async function () {
     semente: (Date.now() & 0xffffff) || 1, tempoCompra: +(o.compra || 10),
     timeA: (o.timeA && GP.timeReal(o.timeA)) || undefined, timeB: (o.timeB && GP.timeReal(o.timeB)) || undefined,
   }) : GP.montarDuelo({
-    mapa: o.mapa, modo: o.modo, arma: o.arma, armaBot: o.arma === 'operator' ? 'vandal' : o.arma,
+    mapa: o.mapa, modo: o.modo === 'livre' ? 'alvos' : o.modo, arma: o.arma, armaBot: o.arma === 'operator' ? 'vandal' : o.arma,
     atribEu: GP.UI.atribEu, atribBot: GP.NIVEIS[o.nivelBot].a, spawns: o.spawns, rounds: o.rounds,
-    semente: (Date.now() & 0xffffff) || 1, agenteEu: o.agenteEu, agentesBot: [GP._agenteDoRival()],
+    semente: (Date.now() & 0xffffff) || 1, agenteEu: o.agenteEu, agentesBot: o.modo === 'livre' && o.agenteBot === 'aleatorio' ? [0, 1, 2, 3].map(() => GP._agenteDoRival()) : [GP._agenteDoRival()],
     nome: GP.AGENTES[o.agenteEu].nome, nomesBot: ['Rival', 'Alvo 2', 'Alvo 3', 'Alvo 4'],
     agressivo: 0.5,
   });
+  /* campo livre do hub de teste: sem tempo, habilidades sem limite */
+  if (o.modo === 'livre') { J.livre = true; J.duracaoRound = 24 * 3600; }
   const cv = $gp('#gpTela');
   const R = {cv, g: cv.getContext('2d'), fog: document.createElement('canvas'), dpr: Math.min(2, window.devicePixelRatio || 1), arte: GP.desenharMapa(J.m)};
   R.fg = R.fog.getContext('2d');
@@ -340,7 +345,7 @@ GP._hud = function () {
     $gp('#gpPlacar').innerHTML = `<span class="gp-pl-eu num">${J.placar[nos]}<i>${J.nomesTimes && !/^Time /.test(J.nomesTimes[nos]) ? escGP(J.nomesTimes[nos]) + ' · ' : ''}${vivos(nos)} vivos</i></span><span class="gp-pl-meio"><b class="num${plantada ? ' gp-spike' : ''}">${plantada ? '◆ ' + Math.ceil(Math.max(0, sp.explode - J.t)) : tempo}</b><i>round ${R.n} · você ${lado === 'ataque' ? 'no' : 'na'} ${lado}${J.plano ? ' · ' + (lado === 'ataque' ? J.plano.nomeAtk : J.plano.nomeDef) : ''}</i></span><span class="gp-pl-ele num">${J.placar[eles]}<i>${J.nomesTimes && !/^Time /.test(J.nomesTimes[eles]) ? escGP(J.nomesTimes[eles]) + ' · ' : ''}${vivos(eles)} vivos</i></span>`;
   } else
   $gp('#gpPlacar').innerHTML = alvos
-    ? `<span class="gp-pl-eu num">${eu.st.kills}</span><span class="gp-pl-meio"><b class="num">${mmss(resta)}</b><i>treino de alvos</i></span><span class="gp-pl-ele num">${eu.st.tiros ? Math.round(eu.st.cabecas / Math.max(1, eu.st.acertos) * 100) : 0}%<i>HS</i></span>`
+    ? `<span class="gp-pl-eu num">${eu.st.kills}</span><span class="gp-pl-meio"><b class="num">${J.livre ? 'livre' : mmss(resta)}</b><i>${J.livre ? 'campo livre · Esc pausa' : 'treino de alvos'}</i></span><span class="gp-pl-ele num">${eu.st.tiros ? Math.round(eu.st.cabecas / Math.max(1, eu.st.acertos) * 100) : 0}%<i>HS</i></span>`
     : `<span class="gp-pl-eu num">${J.placar.eu}</span><span class="gp-pl-meio"><b class="num">${R.fase === 'pre' ? 'em ' + Math.ceil(resta) : mmss(resta)}</b><i>round ${R.n} · primeiro a ${J.alvoRounds}</i></span><span class="gp-pl-ele num">${J.placar.eles}</span>`;
   $gp('#gpVida').innerHTML = `${eu.agente ? GP._rostoAgente(eu.agente, 'gp-hud-r') : ''}<div class="gp-hp"><b class="num">${Math.ceil(eu.hp)}</b><span>vida</span></div>
     <div class="gp-esc"><b class="num">${Math.ceil(eu.escudo)}</b><span>escudo</span></div>
@@ -673,6 +678,7 @@ GP._hudEspectador = function () {
 /* ---------- entrada ---------- */
 GP.ligar = function () {
   GP._lerOpc();
+  try { GP.UI.hub = /[?&]hub=1/.test(location.search); } catch (e) { /* sem endereço */ }
   GP._ouvir();
   GP.menu();
 };

@@ -304,6 +304,22 @@ kbd{border-radius:6px}
 .gp-esc-ic{clip-path:none;border-radius:8px 8px 14px 14px}
 .gp-faixa{letter-spacing:.02em}
 
+/* ---------- hub de teste (temporário) ---------- */
+.gp-hub-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.gp-hub-ver canvas{display:block;width:100%;height:auto;border-radius:14px;background:#1b1f27}
+.gp-hub-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.gp-hub-cab h2{margin:2px 0 0;font-size:26px}
+.gp-hub-cab .gp-op{flex:0 0 auto}
+.gp-hub-nota{margin:8px 0 12px}
+.gp-hub-habs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gp-hub-hab{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.gp-hub-hab img{width:40px;height:40px;object-fit:contain}
+.gp-hub-hab b{font-size:13px}
+.gp-hub-hab span{font-size:11px;opacity:.65}
+.gp-hub-ir{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gp-hub-alvo{display:flex;align-items:center;gap:10px}
+.gp-hub-alvo select{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.12)}
+
 </style>
 </head>
 <body>
@@ -1313,6 +1329,12 @@ GP._fluxoDoRound = function (J, dt) {
   if (R.fase === 'pre' && J.t >= R.ate) { R.fase = 'ativo'; R.ate = J.t + J.duracaoRound; R.inicio = J.t; }
   if (R.fase === 'ativo') {
     if (J.modo === 'alvos') {
+      /* campo livre (hub de teste): cargas e ultimate sempre cheias */
+      if (J.livre) {
+        const e = J.eu, Hb = GP.HABS && GP.HABS[e.agente];
+        e.pontosUlt = Math.max(e.pontosUlt || 0, GP.PONTOS_ULT || 5);
+        if (Hb && e.cargas) for (const k of ['c', 'q', 'e', 'x']) if (Hb[k] && Hb[k].cargas) e.cargas[k] = Hb[k].cargas;
+      }
       /* treino: alvo abatido volta em outro lugar */
       for (const b of J.ents) if (b.bot && !b.vivo && J.t - (b._morreuEm || (b._morreuEm = J.t)) > 0.6) {
         for (let t = 0; t < 400; t++) {
@@ -7617,7 +7639,9 @@ GP._agenteDoRival = function () {
 
 /* ---------- menu ---------- */
 GP.menu = function () {
+  if (GP.UI.hub && GP.hub) return GP.hub();
   const o = GP.UI.opc, a = GP.UI.atribEu;
+  if (o.modo === 'livre') o.modo = 'alvos';
   const bt = (grupo, val, rot, sub) => `<button class="gp-op ${o[grupo] === val ? 'on' : ''}" data-op="${grupo}" data-val="${val}"><b>${escGP(rot)}</b>${sub ? `<span>${escGP(sub)}</span>` : ''}</button>`;
   const mapas = Object.keys(GP.NOME_MAPA).sort().map(k => {
     const t = GP.TEMAS[k];
@@ -7669,7 +7693,7 @@ GP.menu = function () {
           <p class="gp-dim">Correndo, o tiro abre. Pare (solte as teclas ou segure Shift) antes de atirar e dê rajadas curtas. O inimigo só aparece quando faz barulho (correndo, atirando, usando habilidade) ou quando é revelado. No Shift você não faz barulho, mas anda devagar e mira pior.</p></div>
       </div>`}
     </div>
-    <div class="gp-acoes"><button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
+    <div class="gp-acoes">${GP.hub ? `<button class="gp-op gp-pixel" id="gpHubBt"><b>Hub de teste</b><span>agentes</span></button>` : ''}<button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
   </div>`;
   $gp('#gpMenu').hidden = false;
   document.querySelectorAll('#gpMenu [data-op]').forEach(el => el.onclick = () => {
@@ -7688,6 +7712,7 @@ GP.menu = function () {
   if ($gp('#gpEvoluir')) $gp('#gpEvoluir').onclick = () => { o.evoluir = o.evoluir === false; GP._salvarOpc(); GP.menu(); };
   if ($gp('#gpZerarCarreira')) $gp('#gpZerarCarreira').onclick = () => {
     GP.UI.carreira = null; o.nivelEu = o.nivelEu in GP.NIVEIS ? o.nivelEu : 'tier2'; GP.UI.atribEu = {...GP.NIVEIS[o.nivelEu].a}; GP._salvarOpc(); GP.menu(); };
+  if ($gp('#gpHubBt')) $gp('#gpHubBt').onclick = () => { GP.UI.hub = true; GP.menu(); };
   $gp('#gpPixel').onclick = () => { GP.ligarPixel(!GP.ARTE_PIXEL); GP.menu(); };
   $gp('#gpJogar').onclick = GP.comecar;
 };
@@ -7727,12 +7752,14 @@ GP.comecar = async function () {
     semente: (Date.now() & 0xffffff) || 1, tempoCompra: +(o.compra || 10),
     timeA: (o.timeA && GP.timeReal(o.timeA)) || undefined, timeB: (o.timeB && GP.timeReal(o.timeB)) || undefined,
   }) : GP.montarDuelo({
-    mapa: o.mapa, modo: o.modo, arma: o.arma, armaBot: o.arma === 'operator' ? 'vandal' : o.arma,
+    mapa: o.mapa, modo: o.modo === 'livre' ? 'alvos' : o.modo, arma: o.arma, armaBot: o.arma === 'operator' ? 'vandal' : o.arma,
     atribEu: GP.UI.atribEu, atribBot: GP.NIVEIS[o.nivelBot].a, spawns: o.spawns, rounds: o.rounds,
-    semente: (Date.now() & 0xffffff) || 1, agenteEu: o.agenteEu, agentesBot: [GP._agenteDoRival()],
+    semente: (Date.now() & 0xffffff) || 1, agenteEu: o.agenteEu, agentesBot: o.modo === 'livre' && o.agenteBot === 'aleatorio' ? [0, 1, 2, 3].map(() => GP._agenteDoRival()) : [GP._agenteDoRival()],
     nome: GP.AGENTES[o.agenteEu].nome, nomesBot: ['Rival', 'Alvo 2', 'Alvo 3', 'Alvo 4'],
     agressivo: 0.5,
   });
+  /* campo livre do hub de teste: sem tempo, habilidades sem limite */
+  if (o.modo === 'livre') { J.livre = true; J.duracaoRound = 24 * 3600; }
   const cv = $gp('#gpTela');
   const R = {cv, g: cv.getContext('2d'), fog: document.createElement('canvas'), dpr: Math.min(2, window.devicePixelRatio || 1), arte: GP.desenharMapa(J.m)};
   R.fg = R.fog.getContext('2d');
@@ -7880,7 +7907,7 @@ GP._hud = function () {
     $gp('#gpPlacar').innerHTML = `<span class="gp-pl-eu num">${J.placar[nos]}<i>${J.nomesTimes && !/^Time /.test(J.nomesTimes[nos]) ? escGP(J.nomesTimes[nos]) + ' · ' : ''}${vivos(nos)} vivos</i></span><span class="gp-pl-meio"><b class="num${plantada ? ' gp-spike' : ''}">${plantada ? '◆ ' + Math.ceil(Math.max(0, sp.explode - J.t)) : tempo}</b><i>round ${R.n} · você ${lado === 'ataque' ? 'no' : 'na'} ${lado}${J.plano ? ' · ' + (lado === 'ataque' ? J.plano.nomeAtk : J.plano.nomeDef) : ''}</i></span><span class="gp-pl-ele num">${J.placar[eles]}<i>${J.nomesTimes && !/^Time /.test(J.nomesTimes[eles]) ? escGP(J.nomesTimes[eles]) + ' · ' : ''}${vivos(eles)} vivos</i></span>`;
   } else
   $gp('#gpPlacar').innerHTML = alvos
-    ? `<span class="gp-pl-eu num">${eu.st.kills}</span><span class="gp-pl-meio"><b class="num">${mmss(resta)}</b><i>treino de alvos</i></span><span class="gp-pl-ele num">${eu.st.tiros ? Math.round(eu.st.cabecas / Math.max(1, eu.st.acertos) * 100) : 0}%<i>HS</i></span>`
+    ? `<span class="gp-pl-eu num">${eu.st.kills}</span><span class="gp-pl-meio"><b class="num">${J.livre ? 'livre' : mmss(resta)}</b><i>${J.livre ? 'campo livre · Esc pausa' : 'treino de alvos'}</i></span><span class="gp-pl-ele num">${eu.st.tiros ? Math.round(eu.st.cabecas / Math.max(1, eu.st.acertos) * 100) : 0}%<i>HS</i></span>`
     : `<span class="gp-pl-eu num">${J.placar.eu}</span><span class="gp-pl-meio"><b class="num">${R.fase === 'pre' ? 'em ' + Math.ceil(resta) : mmss(resta)}</b><i>round ${R.n} · primeiro a ${J.alvoRounds}</i></span><span class="gp-pl-ele num">${J.placar.eles}</span>`;
   $gp('#gpVida').innerHTML = `${eu.agente ? GP._rostoAgente(eu.agente, 'gp-hud-r') : ''}<div class="gp-hp"><b class="num">${Math.ceil(eu.hp)}</b><span>vida</span></div>
     <div class="gp-esc"><b class="num">${Math.ceil(eu.escudo)}</b><span>escudo</span></div>
@@ -8213,6 +8240,7 @@ GP._hudEspectador = function () {
 /* ---------- entrada ---------- */
 GP.ligar = function () {
   GP._lerOpc();
+  try { GP.UI.hub = /[?&]hub=1/.test(location.search); } catch (e) { /* sem endereço */ }
   GP._ouvir();
   GP.menu();
 };
@@ -8421,6 +8449,151 @@ GP._retakeNoManager = async function (o, semente) {
   return Object.assign(GP.resumo(J), {kills: eu.st.kills - k0, venceu: !!(h && h.vencedor === eu.time), situacao: achou, bot: r && r.bot});
 };
 GP._paraManager = at => ({mira: at.mira, reflexo: at.reflexo, mov: at.mov, util: at.util, visao: at.visao, clutch: at.clutch, consist: at.consist, lider: at.lider});
+
+
+/* ===== src/gameplay/hub.js ===== */
+/* ============================================================
+   HUB DE TESTE (temporário, enquanto a arte nova não fica pronta)
+   Abre com gameplay.html?hub=1 (o menu principal tem o atalho).
+   Escolha o agente e veja os quadros dele lado a lado, na arte de hoje
+   e na pixel, sobre o chão do mapa; depois entre no campo livre
+   (habilidades sem limite, ultimate pronta, alvos andando, sem tempo),
+   num duelo ou numa partida 5v5 com ele.
+   ============================================================ */
+GP.HUB = {agente: null, alvo: 'mesmo', anim: 0};
+
+GP.hub = function () {
+  const o = GP.UI.opc, H = GP.HUB;
+  if (o.modo === 'livre') o.modo = 'alvos';
+  H.agente = H.agente || o.agenteEu || 'jett';
+  const ag = GP.AGENTES[H.agente];
+  const habs = GP.HABS[H.agente] || {};
+  const px = typeof IMAGENS_PIXEL !== 'undefined' ? IMAGENS_PIXEL : null;
+  const temPixel = !!(px && px.agentes[H.agente]);
+  const nPassos = set => { let n = 0; while (set && set['passo' + (n + 1)]) n++; return n; };
+  const orig = (GP.manifesto().agentes || {})[H.agente] || {};
+  const icone = k => {
+    const e = orig[k]; if (!e) return '';
+    const src = GP.ARTE_PIXEL && px && px.trocas[e.src] ? px.trocas[e.src] : e.src;
+    return `<img src="${src}" alt=""${GP.ARTE_PIXEL ? ' style="image-rendering:pixelated"' : ''}>`;
+  };
+  const grade = Object.keys(GP.PAPEIS).map(papel => `<div class="gp-pap"><span class="gp-pap-n">${GP.PAPEIS[papel]}</span><div class="gp-ags">
+    ${Object.values(GP.AGENTES).filter(a => a.papel === papel).map(a => `<button class="gp-ag img ${H.agente === a.id ? 'on' : ''}" data-hub-ag="${a.id}" title="${escGP(a.nome)}">
+      ${GP._rostoAgente(a.id, 'gp-ag-r')}<b>${escGP(a.nome)}</b></button>`).join('')}</div></div>`).join('');
+  const mapas = Object.keys(GP.NOME_MAPA).sort().map(k => {
+    const t = GP.TEMAS[k];
+    return `<button class="gp-mapa ${o.mapa === k ? 'on' : ''}" data-hub-mapa="${k}" style="--c1:${t.chao};--c2:${t.topo};--c3:${t.acento}"><i></i><b>${GP.NOME_MAPA[k]}</b></button>`;
+  }).join('');
+  const opAlvo = `<option value="mesmo"${H.alvo === 'mesmo' ? ' selected' : ''}>O mesmo agente</option><option value="aleatorio"${H.alvo === 'aleatorio' ? ' selected' : ''}>Sorteado</option>` +
+    Object.values(GP.AGENTES).map(a => `<option value="${a.id}"${H.alvo === a.id ? ' selected' : ''}>${escGP(a.nome)}</option>`).join('');
+  $gp('#gpMenu').innerHTML = `<div class="gp-menu-in gp-hub">
+    <div class="gp-topo"><a class="gp-volta" href="vct-manager.html">← VCT Manager</a>
+      <div><div class="gp-eyebrow">Hub de teste · temporário</div><h1>Agentes em campo</h1>
+      <p class="gp-dim">Para conferir a arte e a gameplay de cada agente enquanto a arte nova não fica pronta. Some quando terminarmos.</p></div></div>
+    <div class="gp-hub-cols">
+      <div class="gp-sec"><div class="gp-eyebrow">Agente</div>${grade}</div>
+      <div class="gp-sec gp-hub-ver">
+        <div class="gp-hub-cab"><div><div class="gp-eyebrow">${escGP(GP.PAPEIS[ag.papel] || '')}</div><h2>${escGP(ag.nome)}</h2></div>
+          <button class="gp-op ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpHubPixel"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>vale para o jogo</span></button></div>
+        <canvas id="gpHubTela" width="760" height="420"></canvas>
+        <p class="gp-dim gp-hub-nota">Em cima, a arte de hoje; embaixo, a pixel${temPixel ? '' : ' (este agente ainda não tem)'}. Duas vezes o tamanho da tela.
+          Caminhada: ${nPassos(orig)} quadros hoje${temPixel ? ', ' + nPassos(px.agentes[H.agente]) + ' na pixel' : ''}.</p>
+        <div class="gp-hub-habs">${['c', 'q', 'e', 'x'].map(k => habs[k] ? `<div class="gp-hub-hab">${icone(k)}<kbd>${k.toUpperCase()}</kbd><b>${escGP(habs[k].nome)}</b><span>${habs[k].cargas || 0} carga${habs[k].cargas === 1 ? '' : 's'}</span></div>` : '').join('')}</div>
+      </div>
+    </div>
+    <div class="gp-sec"><div class="gp-eyebrow">Mapa</div><div class="gp-mapas">${mapas}</div></div>
+    <div class="gp-sec gp-hub-ir">
+      <label class="gp-hub-alvo"><span class="gp-eyebrow">Alvos e rival</span><select id="gpHubAlvo">${opAlvo}</select></label>
+      <div class="gp-acoes">
+        <button class="gp-jogar" data-hub-modo="livre">Campo livre</button>
+        <button class="gp-sec-bt" data-hub-modo="duelo">Duelo 1v1</button>
+        <button class="gp-sec-bt" data-hub-modo="partida">Partida 5v5</button>
+        <button class="gp-sec-bt" id="gpHubMenu">Menu completo</button>
+      </div>
+      <p class="gp-dim">Campo livre: habilidades sem limite, ultimate pronta, alvos que andam e não atiram, sem tempo. <kbd>Esc</kbd> pausa e “Sair da partida” volta para cá.</p>
+    </div></div>`;
+  $gp('#gpMenu').hidden = false;
+  document.querySelectorAll('#gpMenu [data-hub-ag]').forEach(b => b.onclick = () => { H.agente = b.dataset.hubAg; o.agenteEu = H.agente; GP._salvarOpc(); GP.hub(); });
+  document.querySelectorAll('#gpMenu [data-hub-mapa]').forEach(b => b.onclick = () => { o.mapa = b.dataset.hubMapa; GP._salvarOpc(); GP.hub(); });
+  $gp('#gpHubAlvo').onchange = e => { H.alvo = e.target.value; };
+  $gp('#gpHubPixel').onclick = () => { GP.ligarPixel(!GP.ARTE_PIXEL); GP.hub(); };
+  $gp('#gpHubMenu').onclick = () => { GP.UI.hub = false; GP.menu(); };
+  document.querySelectorAll('#gpMenu [data-hub-modo]').forEach(b => b.onclick = () => {
+    const m = b.dataset.hubModo;
+    o.agenteEu = H.agente;
+    o.agenteBot = H.alvo === 'mesmo' ? H.agente : H.alvo;
+    o.modo = m;
+    if (m === 'duelo') { o.spawns = 'rapido'; o.rounds = o.rounds || 5; }
+    GP._salvarOpc();
+    GP.comecar();
+  });
+  GP._hubAnimar();
+};
+
+/* os quadros do agente, animados: parado, andando, atirando, caído */
+GP._hubAnimar = function () {
+  const H = GP.HUB, id = H.agente, cv = $gp('#gpHubTela');
+  if (!cv) return;
+  const n = ++H.anim;
+  const px = typeof IMAGENS_PIXEL !== 'undefined' ? IMAGENS_PIXEL : null;
+  const sets = [(GP.manifesto().agentes || {})[id] || null, (px && px.agentes[id]) || null];
+  const carregar = (set, pixel) => {
+    if (!set) return;
+    for (const k in set) if (set[k].src && !GP.IMG.cache[set[k].src]) { const im = new Image(); im.src = set[k].src; GP.IMG.cache[set[k].src] = im; }
+  };
+  carregar(sets[0]); carregar(sets[1]);
+  const pega = src => { const im = src && GP.IMG.cache[src]; return im && im.complete && im.naturalWidth ? im : null; };
+  const arte = (GP.manifesto().mapas_arte || {})[GP.UI.opc.mapa];
+  if (arte && !GP.IMG.cache[arte.src]) { const im = new Image(); im.src = arte.src; GP.IMG.cache[arte.src] = im; }
+  const g = cv.getContext('2d');
+  const PPM = 58;                       /* 2× os ~29 px/m da tela */
+  const t0 = performance.now();
+  const quadro = () => {
+    if (n !== H.anim || !document.body.contains(cv) || GP.S) return;
+    const t = (performance.now() - t0) / 1000;
+    const W = cv.width, Hh = cv.height, linha = Hh / 2;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#1b1f27'; g.fillRect(0, 0, W, Hh);
+    /* chão: o miolo da arte do mapa, na mesma escala do boneco */
+    const fundo = arte && pega(arte.src);
+    for (let r = 0; r < 2; r++) {
+      if (fundo) {
+        const ppmArte = arte.w / arte.larg_m, k = PPM / ppmArte;
+        const sw = W / k, sh = linha / k, sx = arte.w * 0.5 - sw / 2, sy = arte.h * 0.5 - sh / 2 + r * 0;
+        g.imageSmoothingEnabled = true;   /* o chão é só referência: o que se compara é o boneco */
+        g.drawImage(fundo, sx, sy, sw, sh, 0, r * linha, W, linha);
+        g.fillStyle = 'rgba(10,12,18,.25)'; g.fillRect(0, r * linha, W, linha);
+      }
+    }
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, linha - 1, W, 2);
+    const nomes = [['parado', 'Parado'], ['andando', 'Andando'], ['tiro', 'Atirando'], ['caido', 'Caído']];
+    for (let r = 0; r < 2; r++) {
+      const set = sets[r];
+      g.font = '600 12px Inter, system-ui, sans-serif'; g.textBaseline = 'top';
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(r ? 'PIXEL' : 'HOJE', 10, r * linha + 8);
+      if (!set || !set.parado) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('sem imagens', W / 2 - 36, r * linha + linha / 2); continue; }
+      const ref = set.parado, k = GP.BONECO_ALTURA_M * PPM / (ref.hRef || ref.h);
+      let passos = 0; while (set['passo' + (passos + 1)]) passos++;
+      nomes.forEach(([q, rot], i) => {
+        let peca = q;
+        if (q === 'andando') peca = passos ? 'passo' + (1 + Math.floor(t / 0.42 * passos) % passos) : 'parado';
+        if (q === 'tiro') peca = (t % 0.6) < 0.14 ? 'tiro' : 'parado';
+        const ent = set[peca] || set.parado, im = pega(ent.src);
+        const cx = W * (i + 0.5) / 4, pe = r * linha + linha - 34;
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, pe, 0.62 * PPM, 0.26 * PPM, 0, 0, Math.PI * 2); g.fill();
+        if (im) {
+          g.imageSmoothingEnabled = r === 0;
+          const ox = peca === 'caido' ? ent.cx : ent.px;
+          g.drawImage(im, cx - ox * k, pe - ent.py * k, ent.w * k, ent.h * k);
+        }
+        g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '500 11px Inter, system-ui, sans-serif';
+        g.fillText(rot + (q === 'andando' && passos ? ' · ' + passos : ''), cx - 30, r * linha + linha - 20);
+      });
+    }
+    requestAnimationFrame(quadro);
+  };
+  requestAnimationFrame(quadro);
+};
 
 </script>
 </body>

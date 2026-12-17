@@ -240,6 +240,7 @@ function vMenuPrincipal(){
         ${principal}
         ${(t||jog)?item('mnNovo','mais','Novo jogo','começa da base de dados'):''}
         ${item('mnRuns','disco','Partidas salvas',nSalvas?nSalvas+(nSalvas===1?' partida':' partidas'):'nenhuma ainda')}
+        ${item('mnHub','jogar','Hub de teste','agentes em campo','mi-teste')}
         ${item('mnBanco','banco','Banco de dados',Base.resumo().times+' clubes · '+(Base.reg&&Base.reg.editada?'base editada':'base original'))}
         ${typeof Pasta!=='undefined'?(Pasta.estado==='pendente'
           ?item('mnPasta','alerta','Permitir a pasta de saves','o navegador pede sua confirmação','mi-aviso')
@@ -277,6 +278,7 @@ function ligarMenuPrincipal(){
   liga('mnContinuar',continuar);
   liga('mnNovo',()=>novaCarreira());
   liga('mnRuns',()=>{telaMenu='runs';render();});
+  liga('mnHub',()=>{location.href='gameplay.html?hub=1';});
   liga('mnBanco',()=>{telaMenu='banco';render();});
   liga('mnConfig',()=>{telaMenu='config';render();});
   liga('mnCreditos',()=>{telaMenu='creditos';render();});

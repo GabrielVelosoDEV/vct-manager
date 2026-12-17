@@ -3074,6 +3074,7 @@ body.sem-anim .mg-card-arte svg{animation:none}
 .pf-topo{position:relative;z-index:1}
 /* menu: aviso da pasta e link do app de PC */
 .mn .menu-item.mi-aviso{color:var(--amber)}
+.mn .menu-item.mi-teste b::after{content:'TESTE';margin-left:8px;padding:1px 6px;border-radius:6px;font-size:10px;letter-spacing:.06em;vertical-align:2px;background:rgba(var(--ac-rgb,255,70,85),.18);color:rgb(var(--ac-rgb,255,70,85))}
 .mn .menu-item.mi-aviso svg{opacity:1}
 .mn-app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:22px;padding:11px 14px;
   color:var(--tx2);text-decoration:none;border:1px solid rgba(255,255,255,.1);background:rgba(7,12,17,.45);transition:border-color .18s,color .18s,transform .18s}

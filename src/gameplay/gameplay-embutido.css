@@ -268,3 +268,18 @@ h1,#gpCamada h2{font-family:'VCT Display','Inter',sans-serif;font-weight:700;let
 #gpCamada .gp-rounds i{border-radius:4px}
 #gpCamada .gp-esc-ic{clip-path:none;border-radius:8px 8px 14px 14px}
 #gpCamada .gp-faixa{letter-spacing:.02em}
+#gpCamada /* ---------- hub de teste (temporário) ---------- */
+.gp-hub-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+#gpCamada .gp-hub-ver canvas{display:block;width:100%;height:auto;border-radius:14px;background:#1b1f27}
+#gpCamada .gp-hub-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#gpCamada .gp-hub-cab h2{margin:2px 0 0;font-size:26px}
+#gpCamada .gp-hub-cab .gp-op{flex:0 0 auto}
+#gpCamada .gp-hub-nota{margin:8px 0 12px}
+#gpCamada .gp-hub-habs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#gpCamada .gp-hub-hab{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+#gpCamada .gp-hub-hab img{width:40px;height:40px;object-fit:contain}
+#gpCamada .gp-hub-hab b{font-size:13px}
+#gpCamada .gp-hub-hab span{font-size:11px;opacity:.65}
+#gpCamada .gp-hub-ir{display:flex;flex-direction:column;align-items:center;gap:6px}
+#gpCamada .gp-hub-alvo{display:flex;align-items:center;gap:10px}
+#gpCamada .gp-hub-alvo select{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.12)}

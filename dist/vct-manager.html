@@ -3125,6 +3125,7 @@ body.sem-anim .mg-card-arte svg{animation:none}
 .pf-topo{position:relative;z-index:1}
 /* menu: aviso da pasta e link do app de PC */
 .mn .menu-item.mi-aviso{color:var(--amber)}
+.mn .menu-item.mi-teste b::after{content:'TESTE';margin-left:8px;padding:1px 6px;border-radius:6px;font-size:10px;letter-spacing:.06em;vertical-align:2px;background:rgba(var(--ac-rgb,255,70,85),.18);color:rgb(var(--ac-rgb,255,70,85))}
 .mn .menu-item.mi-aviso svg{opacity:1}
 .mn-app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:22px;padding:11px 14px;
   color:var(--tx2);text-decoration:none;border:1px solid rgba(255,255,255,.1);background:rgba(7,12,17,.45);transition:border-color .18s,color .18s,transform .18s}
@@ -6334,6 +6335,21 @@ h1,#gpCamada h2{font-family:'VCT Display','Inter',sans-serif;font-weight:700;let
 #gpCamada .gp-rounds i{border-radius:4px}
 #gpCamada .gp-esc-ic{clip-path:none;border-radius:8px 8px 14px 14px}
 #gpCamada .gp-faixa{letter-spacing:.02em}
+#gpCamada /* ---------- hub de teste (temporário) ---------- */
+.gp-hub-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+#gpCamada .gp-hub-ver canvas{display:block;width:100%;height:auto;border-radius:14px;background:#1b1f27}
+#gpCamada .gp-hub-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#gpCamada .gp-hub-cab h2{margin:2px 0 0;font-size:26px}
+#gpCamada .gp-hub-cab .gp-op{flex:0 0 auto}
+#gpCamada .gp-hub-nota{margin:8px 0 12px}
+#gpCamada .gp-hub-habs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#gpCamada .gp-hub-hab{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+#gpCamada .gp-hub-hab img{width:40px;height:40px;object-fit:contain}
+#gpCamada .gp-hub-hab b{font-size:13px}
+#gpCamada .gp-hub-hab span{font-size:11px;opacity:.65}
+#gpCamada .gp-hub-ir{display:flex;flex-direction:column;align-items:center;gap:6px}
+#gpCamada .gp-hub-alvo{display:flex;align-items:center;gap:10px}
+#gpCamada .gp-hub-alvo select{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.12)}
 
 
 /* ===== src/ui/liquid.css ===== */
@@ -10474,6 +10490,12 @@ GP._fluxoDoRound = function (J, dt) {
   if (R.fase === 'pre' && J.t >= R.ate) { R.fase = 'ativo'; R.ate = J.t + J.duracaoRound; R.inicio = J.t; }
   if (R.fase === 'ativo') {
     if (J.modo === 'alvos') {
+      /* campo livre (hub de teste): cargas e ultimate sempre cheias */
+      if (J.livre) {
+        const e = J.eu, Hb = GP.HABS && GP.HABS[e.agente];
+        e.pontosUlt = Math.max(e.pontosUlt || 0, GP.PONTOS_ULT || 5);
+        if (Hb && e.cargas) for (const k of ['c', 'q', 'e', 'x']) if (Hb[k] && Hb[k].cargas) e.cargas[k] = Hb[k].cargas;
+      }
       /* treino: alvo abatido volta em outro lugar */
       for (const b of J.ents) if (b.bot && !b.vivo && J.t - (b._morreuEm || (b._morreuEm = J.t)) > 0.6) {
         for (let t = 0; t < 400; t++) {
@@ -15266,7 +15288,9 @@ GP._agenteDoRival = function () {
 
 /* ---------- menu ---------- */
 GP.menu = function () {
+  if (GP.UI.hub && GP.hub) return GP.hub();
   const o = GP.UI.opc, a = GP.UI.atribEu;
+  if (o.modo === 'livre') o.modo = 'alvos';
   const bt = (grupo, val, rot, sub) => `<button class="gp-op ${o[grupo] === val ? 'on' : ''}" data-op="${grupo}" data-val="${val}"><b>${escGP(rot)}</b>${sub ? `<span>${escGP(sub)}</span>` : ''}</button>`;
   const mapas = Object.keys(GP.NOME_MAPA).sort().map(k => {
     const t = GP.TEMAS[k];
@@ -15318,7 +15342,7 @@ GP.menu = function () {
           <p class="gp-dim">Correndo, o tiro abre. Pare (solte as teclas ou segure Shift) antes de atirar e dê rajadas curtas. O inimigo só aparece quando faz barulho (correndo, atirando, usando habilidade) ou quando é revelado. No Shift você não faz barulho, mas anda devagar e mira pior.</p></div>
       </div>`}
     </div>
-    <div class="gp-acoes"><button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
+    <div class="gp-acoes">${GP.hub ? `<button class="gp-op gp-pixel" id="gpHubBt"><b>Hub de teste</b><span>agentes</span></button>` : ''}<button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
   </div>`;
   $gp('#gpMenu').hidden = false;
   document.querySelectorAll('#gpMenu [data-op]').forEach(el => el.onclick = () => {
@@ -15337,6 +15361,7 @@ GP.menu = function () {
   if ($gp('#gpEvoluir')) $gp('#gpEvoluir').onclick = () => { o.evoluir = o.evoluir === false; GP._salvarOpc(); GP.menu(); };
   if ($gp('#gpZerarCarreira')) $gp('#gpZerarCarreira').onclick = () => {
     GP.UI.carreira = null; o.nivelEu = o.nivelEu in GP.NIVEIS ? o.nivelEu : 'tier2'; GP.UI.atribEu = {...GP.NIVEIS[o.nivelEu].a}; GP._salvarOpc(); GP.menu(); };
+  if ($gp('#gpHubBt')) $gp('#gpHubBt').onclick = () => { GP.UI.hub = true; GP.menu(); };
   $gp('#gpPixel').onclick = () => { GP.ligarPixel(!GP.ARTE_PIXEL); GP.menu(); };
   $gp('#gpJogar').onclick = GP.comecar;
 };
@@ -15376,12 +15401,14 @@ GP.comecar = async function () {
     semente: (Date.now() & 0xffffff) || 1, tempoCompra: +(o.compra || 10),
     timeA: (o.timeA && GP.timeReal(o.timeA)) || undefined, timeB: (o.timeB && GP.timeReal(o.timeB)) || undefined,
   }) : GP.montarDuelo({
-    mapa: o.mapa, modo: o.modo, arma: o.arma, armaBot: o.arma === 'operator' ? 'vandal' : o.arma,
+    mapa: o.mapa, modo: o.modo === 'livre' ? 'alvos' : o.modo, arma: o.arma, armaBot: o.arma === 'operator' ? 'vandal' : o.arma,
     atribEu: GP.UI.atribEu, atribBot: GP.NIVEIS[o.nivelBot].a, spawns: o.spawns, rounds: o.rounds,
-    semente: (Date.now() & 0xffffff) || 1, agenteEu: o.agenteEu, agentesBot: [GP._agenteDoRival()],
+    semente: (Date.now() & 0xffffff) || 1, agenteEu: o.agenteEu, agentesBot: o.modo === 'livre' && o.agenteBot === 'aleatorio' ? [0, 1, 2, 3].map(() => GP._agenteDoRival()) : [GP._agenteDoRival()],
     nome: GP.AGENTES[o.agenteEu].nome, nomesBot: ['Rival', 'Alvo 2', 'Alvo 3', 'Alvo 4'],
     agressivo: 0.5,
   });
+  /* campo livre do hub de teste: sem tempo, habilidades sem limite */
+  if (o.modo === 'livre') { J.livre = true; J.duracaoRound = 24 * 3600; }
   const cv = $gp('#gpTela');
   const R = {cv, g: cv.getContext('2d'), fog: document.createElement('canvas'), dpr: Math.min(2, window.devicePixelRatio || 1), arte: GP.desenharMapa(J.m)};
   R.fg = R.fog.getContext('2d');
@@ -15529,7 +15556,7 @@ GP._hud = function () {
     $gp('#gpPlacar').innerHTML = `<span class="gp-pl-eu num">${J.placar[nos]}<i>${J.nomesTimes && !/^Time /.test(J.nomesTimes[nos]) ? escGP(J.nomesTimes[nos]) + ' · ' : ''}${vivos(nos)} vivos</i></span><span class="gp-pl-meio"><b class="num${plantada ? ' gp-spike' : ''}">${plantada ? '◆ ' + Math.ceil(Math.max(0, sp.explode - J.t)) : tempo}</b><i>round ${R.n} · você ${lado === 'ataque' ? 'no' : 'na'} ${lado}${J.plano ? ' · ' + (lado === 'ataque' ? J.plano.nomeAtk : J.plano.nomeDef) : ''}</i></span><span class="gp-pl-ele num">${J.placar[eles]}<i>${J.nomesTimes && !/^Time /.test(J.nomesTimes[eles]) ? escGP(J.nomesTimes[eles]) + ' · ' : ''}${vivos(eles)} vivos</i></span>`;
   } else
   $gp('#gpPlacar').innerHTML = alvos
-    ? `<span class="gp-pl-eu num">${eu.st.kills}</span><span class="gp-pl-meio"><b class="num">${mmss(resta)}</b><i>treino de alvos</i></span><span class="gp-pl-ele num">${eu.st.tiros ? Math.round(eu.st.cabecas / Math.max(1, eu.st.acertos) * 100) : 0}%<i>HS</i></span>`
+    ? `<span class="gp-pl-eu num">${eu.st.kills}</span><span class="gp-pl-meio"><b class="num">${J.livre ? 'livre' : mmss(resta)}</b><i>${J.livre ? 'campo livre · Esc pausa' : 'treino de alvos'}</i></span><span class="gp-pl-ele num">${eu.st.tiros ? Math.round(eu.st.cabecas / Math.max(1, eu.st.acertos) * 100) : 0}%<i>HS</i></span>`
     : `<span class="gp-pl-eu num">${J.placar.eu}</span><span class="gp-pl-meio"><b class="num">${R.fase === 'pre' ? 'em ' + Math.ceil(resta) : mmss(resta)}</b><i>round ${R.n} · primeiro a ${J.alvoRounds}</i></span><span class="gp-pl-ele num">${J.placar.eles}</span>`;
   $gp('#gpVida').innerHTML = `${eu.agente ? GP._rostoAgente(eu.agente, 'gp-hud-r') : ''}<div class="gp-hp"><b class="num">${Math.ceil(eu.hp)}</b><span>vida</span></div>
     <div class="gp-esc"><b class="num">${Math.ceil(eu.escudo)}</b><span>escudo</span></div>
@@ -15862,6 +15889,7 @@ GP._hudEspectador = function () {
 /* ---------- entrada ---------- */
 GP.ligar = function () {
   GP._lerOpc();
+  try { GP.UI.hub = /[?&]hub=1/.test(location.search); } catch (e) { /* sem endereço */ }
   GP._ouvir();
   GP.menu();
 };
@@ -42692,6 +42720,7 @@ function vMenuPrincipal(){
         ${principal}
         ${(t||jog)?item('mnNovo','mais','Novo jogo','começa da base de dados'):''}
         ${item('mnRuns','disco','Partidas salvas',nSalvas?nSalvas+(nSalvas===1?' partida':' partidas'):'nenhuma ainda')}
+        ${item('mnHub','jogar','Hub de teste','agentes em campo','mi-teste')}
         ${item('mnBanco','banco','Banco de dados',Base.resumo().times+' clubes · '+(Base.reg&&Base.reg.editada?'base editada':'base original'))}
         ${typeof Pasta!=='undefined'?(Pasta.estado==='pendente'
           ?item('mnPasta','alerta','Permitir a pasta de saves','o navegador pede sua confirmação','mi-aviso')
@@ -42729,6 +42758,7 @@ function ligarMenuPrincipal(){
   liga('mnContinuar',continuar);
   liga('mnNovo',()=>novaCarreira());
   liga('mnRuns',()=>{telaMenu='runs';render();});
+  liga('mnHub',()=>{location.href='gameplay.html?hub=1';});
   liga('mnBanco',()=>{telaMenu='banco';render();});
   liga('mnConfig',()=>{telaMenu='config';render();});
   liga('mnCreditos',()=>{telaMenu='creditos';render();});
