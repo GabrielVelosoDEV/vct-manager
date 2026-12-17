@@ -129,7 +129,7 @@ GP.menu = function () {
           <p class="gp-dim">Correndo, o tiro abre. Pare (solte as teclas ou segure Shift) antes de atirar e dê rajadas curtas. O inimigo só aparece quando faz barulho (correndo, atirando, usando habilidade) ou quando é revelado. No Shift você não faz barulho, mas anda devagar e mira pior.</p></div>
       </div>`}
     </div>
-    <div class="gp-acoes"><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
+    <div class="gp-acoes"><button class="gp-op gp-pixel ${GP.ARTE_PIXEL ? 'on' : ''}" id="gpPixel" title="Teste da arte nova: desenho em pixel, sem suavização"><b>Arte pixel ${GP.ARTE_PIXEL ? 'ligada' : 'desligada'}</b><span>teste</span></button><button class="gp-jogar" id="gpJogar">${o.modo === 'assistir' ? 'Assistir' : o.modo === 'simular' ? 'Simular' : 'Jogar'}</button></div>
   </div>`;
   $gp('#gpMenu').hidden = false;
   document.querySelectorAll('#gpMenu [data-op]').forEach(el => el.onclick = () => {
@@ -148,6 +148,7 @@ GP.menu = function () {
   if ($gp('#gpEvoluir')) $gp('#gpEvoluir').onclick = () => { o.evoluir = o.evoluir === false; GP._salvarOpc(); GP.menu(); };
   if ($gp('#gpZerarCarreira')) $gp('#gpZerarCarreira').onclick = () => {
     GP.UI.carreira = null; o.nivelEu = o.nivelEu in GP.NIVEIS ? o.nivelEu : 'tier2'; GP.UI.atribEu = {...GP.NIVEIS[o.nivelEu].a}; GP._salvarOpc(); GP.menu(); };
+  $gp('#gpPixel').onclick = () => { GP.ligarPixel(!GP.ARTE_PIXEL); GP.menu(); };
   $gp('#gpJogar').onclick = GP.comecar;
 };
 

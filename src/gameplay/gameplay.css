@@ -51,6 +51,7 @@ body.gp-jogando #gpTela{cursor:none}
 .gp-teclas{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:grid;gap:6px}
 kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--panel2);font-family:'JetBrains Mono',monospace;font-size:11px;text-align:center}
 .gp-acoes{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.gp-acoes .gp-pixel{flex:0 0 auto;min-width:150px}
 .gp-jogar{background:var(--red);color:#fff;font-family:'VCT Display',Impact,sans-serif;font-size:26px;letter-spacing:.08em;padding:10px 46px;clip-path:polygon(0 0,100% 0,100% 70%,92% 100%,0 100%)}
 .gp-jogar:hover{filter:brightness(1.1)}
 .gp-sec-bt{border:1px solid var(--line2);padding:10px 22px;color:var(--tx2)}

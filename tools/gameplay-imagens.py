@@ -37,6 +37,8 @@ NOME = {'kayo': 'KAY/O'}
 # nome da foto em assets/agentes quando não é o mesmo id
 FOTO = {'kayo': 'kay-o', 'miks': 'mix'}
 QUADROS = ['parado', 'passo1', 'passo2', 'tiro', 'caido']
+# caminhada mais lisa (opcional): passo3 ... passo8, na ordem do ciclo
+PASSOS_EXTRAS = ['passo%d' % i for i in range(3, 9)]
 ICONES = ['c', 'q', 'e', 'x']
 ARMAS = ['classic', 'ghost', 'sheriff', 'spectre', 'phantom', 'vandal', 'operator']
 EFEITOS = ['fumaca', 'fogo', 'explosao', 'flash']
@@ -357,7 +359,7 @@ def main():
                         w, h = f.size
                     ent['retrato'] = {'src': os.path.relpath(foto, RAIZ).replace(os.sep, '/'), 'w': w, 'h': h}
             fator = fator_do_agente(pasta)
-            for q in QUADROS:
+            for q in QUADROS + PASSOS_EXTRAS:
                 c = achar(pasta, q)
                 if c and fator:
                     ent[q] = quadro_boneco(c, f'agentes/{ag}/{q}', fator)

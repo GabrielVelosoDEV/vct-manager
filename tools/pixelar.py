@@ -6,6 +6,7 @@ Uso:
   python3 -I tools/pixelar.py paleta            # gera a paleta-mestre
   python3 -I tools/pixelar.py piloto [pasta]    # Jett, Sage, Brimstone + Ascent
   python3 -I tools/pixelar.py agente <id>...    # outros agentes
+  python3 -I tools/pixelar.py todos             # os 29 agentes
   python3 -I tools/pixelar.py textura <mapa>... # piso e parede de outros mapas
 
 Não mexe em assets/gameplay/pronto/ (é o que o jogo lê hoje): lê de lá e grava
@@ -42,7 +43,7 @@ ICONE_PX = 32
 N_CORES = 62              # + magenta reservado + contorno = 64
 MAGENTA = (255, 0, 255)
 CONTORNO = (18, 16, 24)
-QUADROS = ['parado', 'passo1', 'passo2', 'tiro', 'caido']
+QUADROS = ['parado', 'passo1', 'passo2', 'tiro', 'caido'] + ['passo%d' % i for i in range(3, 9)]
 ICONES = ['c', 'q', 'e', 'x']
 PILOTO_AGENTES = ['jett', 'sage', 'brimstone']
 PILOTO_MAPAS = ['ascent']
@@ -370,6 +371,10 @@ def main():
             mapa(m, pal)
         saida = sys.argv[2] if len(sys.argv) > 2 else os.path.join(PIXEL, '_comparacao')
         print('comparação:', comparacao(saida, PILOTO_AGENTES, PILOTO_MAPAS))
+        gravar_manifesto()
+    elif cmd == 'todos':
+        for ag in sorted(os.listdir(os.path.join(PRONTO, 'agentes'))):
+            agente(ag, pal)
         gravar_manifesto()
     elif cmd == 'agente':
         for ag in sys.argv[2:]:
