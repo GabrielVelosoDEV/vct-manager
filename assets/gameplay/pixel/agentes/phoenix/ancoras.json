@@ -1,0 +1,38 @@
+{
+ "passo1": {
+  "px": 30.5,
+  "py": 79,
+  "cx": 30.5,
+  "origem": "phoenix_walk_sheet.png"
+ },
+ "passo2": {
+  "px": 30.5,
+  "py": 79,
+  "cx": 30.5,
+  "origem": "phoenix_walk_sheet.png"
+ },
+ "passo3": {
+  "px": 30.5,
+  "py": 79,
+  "cx": 30.5,
+  "origem": "phoenix_walk_sheet.png"
+ },
+ "passo4": {
+  "px": 30.5,
+  "py": 79,
+  "cx": 30.5,
+  "origem": "phoenix_walk_sheet.png"
+ },
+ "passo5": {
+  "px": 30.5,
+  "py": 79,
+  "cx": 30.5,
+  "origem": "phoenix_walk_sheet.png"
+ },
+ "passo6": {
+  "px": 30.5,
+  "py": 79,
+  "cx": 30.5,
+  "origem": "phoenix_walk_sheet.png"
+ }
+}
