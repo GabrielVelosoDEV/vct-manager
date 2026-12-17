@@ -1,0 +1,38 @@
+{
+ "passo1": {
+  "px": 31.3,
+  "py": 77,
+  "cx": 31.3,
+  "origem": "gekko.png"
+ },
+ "passo2": {
+  "px": 31.3,
+  "py": 77,
+  "cx": 31.3,
+  "origem": "gekko.png"
+ },
+ "passo3": {
+  "px": 31.3,
+  "py": 77,
+  "cx": 31.3,
+  "origem": "gekko.png"
+ },
+ "passo4": {
+  "px": 31.3,
+  "py": 77,
+  "cx": 31.3,
+  "origem": "gekko.png"
+ },
+ "passo5": {
+  "px": 31.3,
+  "py": 77,
+  "cx": 31.3,
+  "origem": "gekko.png"
+ },
+ "passo6": {
+  "px": 31.3,
+  "py": 77,
+  "cx": 31.3,
+  "origem": "gekko.png"
+ }
+}

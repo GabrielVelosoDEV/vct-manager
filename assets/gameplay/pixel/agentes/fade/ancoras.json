@@ -1,0 +1,38 @@
+{
+ "passo1": {
+  "px": 29.3,
+  "py": 77,
+  "cx": 29.3,
+  "origem": "fade.png"
+ },
+ "passo2": {
+  "px": 29.3,
+  "py": 77,
+  "cx": 29.3,
+  "origem": "fade.png"
+ },
+ "passo3": {
+  "px": 29.3,
+  "py": 77,
+  "cx": 29.3,
+  "origem": "fade.png"
+ },
+ "passo4": {
+  "px": 29.3,
+  "py": 77,
+  "cx": 29.3,
+  "origem": "fade.png"
+ },
+ "passo5": {
+  "px": 29.3,
+  "py": 77,
+  "cx": 29.3,
+  "origem": "fade.png"
+ },
+ "passo6": {
+  "px": 29.3,
+  "py": 77,
+  "cx": 29.3,
+  "origem": "fade.png"
+ }
+}

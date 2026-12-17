@@ -1,0 +1,38 @@
+{
+ "passo1": {
+  "px": 19.9,
+  "py": 74,
+  "cx": 19.9,
+  "origem": "deadlock.png"
+ },
+ "passo2": {
+  "px": 19.9,
+  "py": 74,
+  "cx": 19.9,
+  "origem": "deadlock.png"
+ },
+ "passo3": {
+  "px": 19.9,
+  "py": 74,
+  "cx": 19.9,
+  "origem": "deadlock.png"
+ },
+ "passo4": {
+  "px": 19.9,
+  "py": 74,
+  "cx": 19.9,
+  "origem": "deadlock.png"
+ },
+ "passo5": {
+  "px": 19.9,
+  "py": 74,
+  "cx": 19.9,
+  "origem": "deadlock.png"
+ },
+ "passo6": {
+  "px": 19.9,
+  "py": 74,
+  "cx": 19.9,
+  "origem": "deadlock.png"
+ }
+}

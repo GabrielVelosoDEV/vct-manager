@@ -49,11 +49,14 @@ def main():
     pasta, saida = sys.argv[1], sys.argv[2]
     nq = int(sys.argv[3]) if len(sys.argv) > 3 else 6
     fs = sorted(glob.glob(os.path.join(pasta, 'quadro_*.png')))
-    if len(fs) < 14:
+    if len(fs) == nq:            # os quadros do ciclo já escolhidos (ex.: no navegador)
+        d, p, i0, idx = 0.0, nq, 0, list(range(nq))
+    elif len(fs) < 14:
         sys.exit(f'poucos quadros em {pasta}: {len(fs)}')
-    A = [np.array(Image.open(f).convert('RGB').resize((160, 96))).astype(float) for f in fs]
-    d, p, i0 = periodo(A)
-    idx = [i0 + round(k * p / nq) for k in range(nq)]
+    else:
+        A = [np.array(Image.open(f).convert('RGB').resize((160, 96))).astype(float) for f in fs]
+        d, p, i0 = periodo(A)
+        idx = [i0 + round(k * p / nq) for k in range(nq)]
     quadros = [recortar(np.array(Image.open(fs[i]).convert('RGB'))) for i in idx]
     U = np.zeros(quadros[0].shape[:2], bool)
     for q in quadros:

@@ -1,0 +1,38 @@
+{
+ "passo1": {
+  "px": 31.0,
+  "py": 75,
+  "cx": 31.0,
+  "origem": "brimstone.png"
+ },
+ "passo2": {
+  "px": 31.0,
+  "py": 75,
+  "cx": 31.0,
+  "origem": "brimstone.png"
+ },
+ "passo3": {
+  "px": 31.0,
+  "py": 75,
+  "cx": 31.0,
+  "origem": "brimstone.png"
+ },
+ "passo4": {
+  "px": 31.0,
+  "py": 75,
+  "cx": 31.0,
+  "origem": "brimstone.png"
+ },
+ "passo5": {
+  "px": 31.0,
+  "py": 75,
+  "cx": 31.0,
+  "origem": "brimstone.png"
+ },
+ "passo6": {
+  "px": 31.0,
+  "py": 75,
+  "cx": 31.0,
+  "origem": "brimstone.png"
+ }
+}
