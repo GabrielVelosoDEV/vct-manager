@@ -158,7 +158,7 @@ def pixelar_rgba(im, w, h, pal, contorno=True, corte=110):
         rgb = np.pad(rgb, ((1, 1), (1, 1), (0, 0)))
         al = np.pad(al, 1)
     cheio = al >= corte
-    mag = (rgb[..., 0] > 200) & (rgb[..., 1] < 90) & (rgb[..., 2] > 200)
+    mag = (rgb[..., 0] > 170) & (rgb[..., 1] < 90) & (rgb[..., 2] > 170)
     out = np.zeros(rgb.shape[:2] + (4,), np.uint8)
     flat = pal.aplicar(rgb[cheio].reshape(-1, 3), mag[cheio])
     out[cheio, :3] = flat
@@ -201,7 +201,7 @@ def paleta_do_agente(pasta, k):
             rgb, al = reduzir_rgba(im, max(1, round(im.width * k)), max(1, round(im.height * k)))
             px.append(rgb[al >= 110])
     px = np.concatenate(px).astype(np.uint8)
-    mag = (px[:, 0] > 200) & (px[:, 1] < 90) & (px[:, 2] > 200)
+    mag = (px[:, 0] > 170) & (px[:, 1] < 90) & (px[:, 2] > 170)
     px = px[~mag]
     lado = int(np.ceil(np.sqrt(len(px))))
     m = np.zeros((lado * lado, 3), np.uint8); m[:len(px)] = px
