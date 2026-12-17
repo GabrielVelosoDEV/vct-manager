@@ -1,0 +1,38 @@
+{
+ "passo1": {
+  "px": 33.8,
+  "py": 76,
+  "cx": 33.8,
+  "origem": "waylay.png"
+ },
+ "passo2": {
+  "px": 33.8,
+  "py": 76,
+  "cx": 33.8,
+  "origem": "waylay.png"
+ },
+ "passo3": {
+  "px": 33.8,
+  "py": 76,
+  "cx": 33.8,
+  "origem": "waylay.png"
+ },
+ "passo4": {
+  "px": 33.8,
+  "py": 76,
+  "cx": 33.8,
+  "origem": "waylay.png"
+ },
+ "passo5": {
+  "px": 33.8,
+  "py": 76,
+  "cx": 33.8,
+  "origem": "waylay.png"
+ },
+ "passo6": {
+  "px": 33.8,
+  "py": 76,
+  "cx": 33.8,
+  "origem": "waylay.png"
+ }
+}
