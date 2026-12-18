@@ -536,15 +536,94 @@ GP._sprite = function (g, o, cor, t, quadro) {
     g.closePath(); g.fill();
   }
   g.restore();
+  /* movimento no código, em cima da imagem que o agente já tem (só quando
+     ele não tem quadros próprios para aquele momento) */
+  const mv = GP._movimento(o, t, quadro, esq);
+  /* dash: rastro de vultos e vento atrás */
+  if (mv.dash) {
+    const d = mv.dash;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 3; i >= 1; i--) {
+      const f = i * 0.22, gx = o.x + (d.x0 - o.x) * f, gy = pesY + (d.y0 - o.y) * f;
+      g.save(); g.translate(gx, gy); if (esq) g.scale(-1, 1); g.globalAlpha *= 0.32 - i * 0.07;
+      g.drawImage(img, -ent.px * k, -ent.py * k, ent.w * k, ent.h * k); g.restore();
+    }
+    g.strokeStyle = 'rgba(235,250,255,.75)'; g.lineWidth = 0.06; g.lineCap = 'round';
+    const ang = Math.atan2(o.y - d.y0, o.x - d.x0), cx = Math.cos(ang), sy = Math.sin(ang);
+    for (let i = 0; i < 5; i++) {
+      const off = (i - 2) * 0.32, h = -0.4 - ((i * 37) % 10) / 10 * 1.4, L = 0.8 + ((i * 53 + Math.floor(t * 20)) % 7) * 0.12;
+      const x0 = o.x - cx * 0.4 - sy * off, y0 = pesY + h - cx * 0 + cx * off * 0.3;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 - cx * L, y0 - sy * L * 0.5); g.stroke();
+    }
+    g.restore();
+  }
+  /* habilidade: anel que abre nos pés */
+  if (mv.hab != null) {
+    g.save(); g.strokeStyle = cor; g.globalAlpha *= 1 - mv.hab; g.lineWidth = 0.12 * (1 - mv.hab) + 0.03;
+    g.beginPath(); g.ellipse(o.x, pesY, 0.5 + 1.3 * mv.hab, (0.5 + 1.3 * mv.hab) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - mv.hab);
+    const gr = g.createRadialGradient(o.x, pesY - 1.1, 0, o.x, pesY - 1.1, 1.3);
+    gr.addColorStop(0, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(o.x, pesY - 1.1, 1.3, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  const ent2 = mv.ent || ent, img2 = mv.ent ? (GP.imagem(mv.ent.src) || img) : img, k2 = mv.ent ? k : k;
   g.save(); g.translate(o.x, pesY);
   if (esq) g.scale(-1, 1);
+  if (mv.gira) g.rotate(mv.gira);
+  if (mv.dx || mv.dy) g.translate(mv.dx || 0, mv.dy || 0);
+  if (mv.sx !== 1 || mv.sy !== 1) g.scale(mv.sx, mv.sy);
+  if (mv.some != null) g.globalAlpha *= mv.some;
   /* pixel: sem suavização quando o desenho aumenta; quando diminui (tela
      pequena, zoom longe) a suavização evita sumir com linhas de pixel */
-  if (GP.ARTE_PIXEL) g.imageSmoothingEnabled = Math.abs(g.getTransform().a) * ent.h * k / img.naturalHeight < 0.98;
-  if (quadro === 'caido') g.drawImage(img, -ent.cx * k, -ent.py * k, ent.w * k, ent.h * k);
-  else g.drawImage(img, -ent.px * k, -ent.py * k, ent.w * k, ent.h * k);
+  if (GP.ARTE_PIXEL) g.imageSmoothingEnabled = Math.abs(g.getTransform().a) * ent2.h * k2 / img2.naturalHeight < 0.98;
+  if (quadro === 'caido' && !mv.ent) g.drawImage(img2, -ent2.cx * k2, -ent2.py * k2, ent2.w * k2, ent2.h * k2);
+  else g.drawImage(img2, -ent2.px * k2, -ent2.py * k2, ent2.w * k2, ent2.h * k2);
+  /* tiro: clarão na boca da arma */
+  if (mv.boca) {
+    const a = mv.boca, bx = 0.95, by = -1.3;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = '#fff3c0';
+    g.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.1 : 0.3 + 0.12 * ((Math.floor(t * 40) + i) % 3) / 2, an = i * Math.PI / 5; g.lineTo(bx + Math.cos(an) * r * 1.4, by + Math.sin(an) * r); }
+    g.closePath(); g.fill();
+  }
   g.restore();
   return true;
+};
+
+/* como a imagem se mexe agora: recuo do tiro, respiração parado, queda ao
+   morrer, inclinação no dash e "pulo" ao usar habilidade. Só lê o estado. */
+GP._movimento = function (o, t, quadro, esq) {
+  const mv = {sx: 1, sy: 1};
+  const id = o.agente, ef = o.ef || {};
+  const fase = (((o.id || '') + '').length * 1.7 + ((o.id || '') + ' ').charCodeAt(0)) % 6.283;
+  if (!o.vivo) {
+    /* queda: a imagem em pé tomba para trás e afunda; depois fica a de caído */
+    const dt = t - (o._morreuEm || -9);
+    if (quadro === 'caido' && dt >= 0 && dt < 0.38 && !GP.quadrosDe(id, 'morte')) {
+      const e = dt / 0.38, ea = e * e;
+      mv.ent = GP.agenteImg(id, 'parado'); mv.gira = -ea * 1.45; mv.dy = -0.1 * Math.sin(e * Math.PI); mv.dx = -ea * 0.3;
+    }
+    return mv;
+  }
+  if (ef.dash && t < ef.dash.ate) {
+    mv.dash = ef.dash;
+    if (!GP.quadrosDe(id, 'arrancada')) { mv.gira = 0.14; mv.sx = 1.06; mv.sy = 0.96; }
+  }
+  if (o._habEm != null && t >= o._habEm && t - o._habEm < 0.45) {
+    const e = (t - o._habEm) / 0.45; mv.hab = e;
+    if (!GP.quadrosDe(id, 'habilidade')) { const p = Math.sin(e * Math.PI); mv.sy *= 1 + 0.07 * p; mv.sx *= 1 - 0.03 * p; }
+  }
+  const dtTiro = t - (o.ultimoTiro || -9);
+  if (dtTiro >= 0 && dtTiro < 0.12 && !GP.quadrosDe(id, 'tiro')) {
+    const e = 1 - dtTiro / 0.12;
+    mv.dx = -0.09 * e; mv.gira = (mv.gira || 0) - 0.05 * e; mv.boca = dtTiro < 0.06 ? 0.95 : 0;
+  }
+  if (/^parado/.test(quadro) && !GP.quadrosDe(id, 'parado') && !mv.dash && mv.hab == null) {
+    const r = Math.sin(t * 2.3 + fase);
+    mv.sy *= 1 + 0.018 * r; mv.sx *= 1 - 0.008 * r;
+  }
+  return mv;
 };
 GP._agente = function (g, o, cor, alfa, t) {
   g.save(); g.globalAlpha = alfa;
