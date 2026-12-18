@@ -12,7 +12,7 @@ const fora=new Set(['LISTA.md','LEIAME.md']);
 /* das imagens do modo jogador só vai o que já foi preparado (assets/gameplay/pronto
    e a versão pixel em assets/gameplay/pixel);
    os originais enviados ficam de fora do app */
-const original=f=>{const r=f.replace(/\\/g,'/');return r.includes('/assets/gameplay/')&&!r.includes('/assets/gameplay/pronto')&&!r.includes('/assets/gameplay/pixel/')&&/\.(png|jpe?g|webp)$/i.test(r);};
+const original=f=>{const r=f.replace(/\\/g,'/');return r.includes('/assets/gameplay/')&&!r.includes('/assets/gameplay/pronto')&&!r.includes('/assets/gameplay/pixel/')&&!r.includes('/assets/gameplay/anim/')&&/\.(png|jpe?g|webp)$/i.test(r);};
 for(const p of ['index.html','gameplay.html','src','data','assets'])
   cpSync(resolve(raiz,p),resolve(web,p),{recursive:true,filter:f=>!fora.has(basename(f))&&!original(f)});
 console.log('jogo copiado para desktop/web');

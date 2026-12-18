@@ -82,7 +82,7 @@ GP._parede = (J, o) => { const p = {t0: J.t, ...o}; GP._hab(J).paredes.push(p); 
 /* arrancada: velocidade fixa por um instante (a colisão continua valendo) */
 GP._arrancar = function (J, e, ang, dist, dur, img) {
   const ef = GP._ef(e);
-  ef.dash = {vx: Math.cos(ang) * dist / dur, vy: Math.sin(ang) * dist / dur, ate: J.t + dur, x0: e.x, y0: e.y, img};
+  ef.dash = {vx: Math.cos(ang) * dist / dur, vy: Math.sin(ang) * dist / dur, ate: J.t + dur, t0: J.t, x0: e.x, y0: e.y, img};
 };
 GP._dirMovimento = function (e) {
   const c = e.cmd, n = Math.hypot(c.mx || 0, c.my || 0);
@@ -319,6 +319,7 @@ GP.passoHabilidades = function (J, dt) {
     if (!GP.podeUsar(J, e, k)) continue;
     const h = GP.HABS[e.agente][k];
     h.usar(J, e, h.precisa === 'orbe' ? GP._orbePerto(J, e) : null);
+    e._habEm = t;                       /* o boneco faz o gesto da habilidade */
     e.cargas[k]--;
     if (k === 'x') e.pontosUlt = 0;
     J.eventos.push({tipo: 'habilidade', t, dono: e.id, tecla: k, nome: h.nome});
@@ -564,12 +565,19 @@ GP.tiroEmHab = function (J, ox, oy, dx, dy, tMax) {
 GP._imgHab = function (ag, nome) {
   const man = GP.manifesto ? GP.manifesto().habilidades || {} : {};
   const e = (man[ag] || {})[nome];
+  /* poder animado: o quadro da vez (cai na imagem parada enquanto não carregou) */
+  const an = GP.anim && GP.anim(), q = e && an && (an.habilidades[ag] || {})[nome];
+  if (q) {
+    const im = GP.imagem && GP.imagem(q.quadros[Math.floor((GP._tAnim || 0) * q.fps) % q.quadros.length]);
+    if (im) return {im, e};
+  }
   const im = e && GP.imagem && GP.imagem(e.src);
   return im ? {im, e} : null;
 };
 GP.desenharHabilidades = function (g, J) {
   const H = J.hab; if (!H) return;
   const t = J.t;
+  GP._tAnim = t;
   const spr = (r, x, y, ang, w, h, alfa) => { g.save(); g.translate(x, y); g.rotate(ang || 0); g.globalAlpha = alfa == null ? 1 : alfa; g.drawImage(r.im, -w / 2, -h / 2, w, h); g.restore(); };
   const circ = (x, y, r, cor) => { g.fillStyle = cor; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   for (const a of H.areas) {

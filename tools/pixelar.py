@@ -7,7 +7,9 @@ Uso:
   python3 -I tools/pixelar.py piloto [pasta]    # Jett, Sage, Brimstone + Ascent
   python3 -I tools/pixelar.py agente <id>...    # outros agentes
   python3 -I tools/pixelar.py todos             # os 29 agentes
-  python3 -I tools/pixelar.py animacao jett folha.png 6   # animação nova (passo1..6)
+  python3 -I tools/pixelar.py animacao jett folha.png 6 [passo|tiro|morte|parado|arrancada|habilidade]
+                                                # animação nova: pixel e arte de hoje
+  python3 -I tools/pixelar.py efeito brimstone e_area folha.png 6 [fps]   # quadros de um poder
   python3 -I tools/pixelar.py textura <mapa>... # piso e parede de outros mapas
 
 Não mexe em assets/gameplay/pronto/ (é o que o jogo lê hoje): lê de lá e grava
@@ -263,7 +265,9 @@ def importar_animacao(ag, folha, n, base='passo', altura_quadro_m=None):
     for q in quadros:
         yy = np.where(np.array(q)[..., 3].max(1) > 0)[0]
         alts.append(yy.max() - yy.min() + 1)
-    k = ALTURA_PX / float(np.median(alts))
+    # caminhada: mediana; morte, arrancada etc.: o 1º quadro (ainda em pé)
+    alt_ref = float(np.median(alts)) if base == 'passo' else float(alts[0])
+    k = ALTURA_PX / alt_ref
     w, h = max(1, round(quadros[0].width * k)), max(1, round(quadros[0].height * k))
     pasta = os.path.join(PRONTO, 'agentes', ag)
     p0 = Image.open(os.path.join(pasta, 'parado.webp'))
@@ -271,14 +275,19 @@ def importar_animacao(ag, folha, n, base='passo', altura_quadro_m=None):
     # âncora: pés = última linha com corpo; x = centro dos pés somando todos os quadros
     soma = np.zeros(w + 2)
     saidas = []
-    for q in quadros:
+    for i, q in enumerate(quadros):
         px_im = pixelar_rgba(q, w, h, pal)
         saidas.append(px_im)
-        a = np.array(px_im)[..., 3] > 0
-        soma += a[-6:].sum(0)
+        if base == 'passo' or i == 0:     # pés: todos os passos, ou o 1º quadro (em pé)
+            a = np.array(px_im)[..., 3] > 0
+            linhas = np.where(a.any(1))[0]
+            fim = (linhas.max() + 1) if len(linhas) else a.shape[0]
+            soma[:a.shape[1]] += a[max(0, fim - 6):fim].sum(0)
+            if i == 0: pe_y0 = fim
     xs = np.arange(len(soma))
-    pe_x = float((xs * soma).sum() / soma.sum())
-    pe_y = h                                # linha dos pés (o contorno de 1 px fica abaixo)
+    pe_x = float((xs * soma).sum() / soma.sum()) if soma.sum() else w / 2
+    # linha dos pés: base da figura (passo) ou dos pés do 1º quadro (em pé)
+    pe_y = h if base == 'passo' else int(pe_y0)
     an = ancoras(ag)
     for i, q in enumerate(saidas):
         nome = f'{base}{i + 1}'
@@ -291,8 +300,111 @@ def importar_animacao(ag, folha, n, base='passo', altura_quadro_m=None):
     with open(os.path.join(PIXEL, 'agentes', ag, 'ancoras.json'), 'w') as f:
         json.dump(an, f, indent=1)
     fontes = os.path.join(BASE, 'fontes'); os.makedirs(fontes, exist_ok=True)
-    Image.open(folha).save(os.path.join(fontes, f'{ag}_{base}_{n}q.png'))
+    destino = os.path.join(fontes, f'{ag}_{base}_{n}q.png')
+    if os.path.abspath(folha) != os.path.abspath(destino):
+        Image.open(folha).save(destino)
     print(f'  {ag}: {n} quadros de {base} ({w}×{h}), pés em x={pe_x:.1f}')
+    animacao_hd(ag, quadros, base, alt_ref)
+
+
+# ---------- a mesma animação na arte de hoje (HD) ----------
+ANIM = os.path.join(BASE, 'anim')
+ANIM_INDICE = os.path.join(ANIM, 'indice.json')
+MANIFESTO_ANIM = os.path.join(RAIZ, 'data', 'gameplay', 'animacoes.js')
+
+
+def _indice():
+    return json.load(open(ANIM_INDICE)) if os.path.exists(ANIM_INDICE) else {'agentes': {}, 'habilidades': {}}
+
+
+def _gravar_indice(ind):
+    os.makedirs(ANIM, exist_ok=True)
+    with open(ANIM_INDICE, 'w') as f:
+        json.dump(ind, f, indent=1, sort_keys=True)
+    with open(MANIFESTO_ANIM, 'w') as f:
+        f.write('/* GERADO por tools/pixelar.py — não editar à mão.\n'
+                '   Animações novas na arte de hoje (caminhada, tiro, morte, parado,\n'
+                '   arrancada, habilidade) e quadros dos poderes. Medidas dos bonecos na\n'
+                '   mesma escala do manifesto normal (quadro parado com 200 px). */\n')
+        f.write('const IMAGENS_ANIM=' + json.dumps(ind, separators=(',', ':')) + ';\n')
+
+
+
+
+def redimensionar_rgba(q, w, h):
+    rgb, al = reduzir_rgba(q, w, h) if w <= q.width else (None, None)
+    if rgb is None:                      # aumentar: LANCZOS com alfa pré-multiplicado
+        a = np.array(q.convert('RGBA')).astype(np.float32)
+        alf = a[..., 3:4] / 255
+        pre = np.concatenate([a[..., :3] * alf, a[..., 3:4]], -1)
+        r = np.stack([np.array(Image.fromarray(pre[..., i]).resize((w, h), Image.LANCZOS)) for i in range(4)], -1)
+        al = np.clip(r[..., 3], 0, 255)
+        rgb = np.where(al[..., None] > 0, r[..., :3] / np.maximum(al[..., None] / 255, 1e-6), 0)
+    out = np.dstack([np.clip(rgb, 0, 255), np.where(al >= 60, al, 0)]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
+def animacao_hd(ag, quadros, base, alt_ref):
+    """Os mesmos quadros na arte de hoje: altura de referência = a do quadro
+    parado do manifesto (200 px), pés fixos, WebP em assets/gameplay/anim/."""
+    base_man = _manifesto_atual().get('agentes', {}).get(ag, {})
+    if 'parado' not in base_man:
+        return
+    href = base_man['parado']['h']
+    k = href / alt_ref
+    w, h = max(1, round(quadros[0].width * k)), max(1, round(quadros[0].height * k))
+    saidas = [redimensionar_rgba(q, w, h) for q in quadros]
+    soma = np.zeros(w)
+    for i, q in enumerate(saidas):
+        if base == 'passo' or i == 0:
+            a = np.array(q)[..., 3] > 0
+            linhas = np.where(a.any(1))[0]
+            fundo = linhas.max() if len(linhas) else h - 1
+            soma += a[max(0, fundo - h // 7):fundo + 1].sum(0)
+    pe_x = float((np.arange(w) * soma).sum() / max(1, soma.sum()))
+    ind = _indice()
+    ent = ind['agentes'].setdefault(ag, {})
+    for nome in [n for n in ent if n.startswith(base) and n[len(base):].isdigit()]:
+        ent.pop(nome)
+    pasta = os.path.join(ANIM, 'agentes', ag)
+    os.makedirs(pasta, exist_ok=True)
+    for f in os.listdir(pasta):
+        if f.startswith(base) and f[len(base):-5].isdigit():
+            os.remove(os.path.join(pasta, f))
+    for i, q in enumerate(saidas):
+        nome = f'{base}{i + 1}'
+        q.save(os.path.join(pasta, nome + '.webp'), 'WEBP', quality=90, method=6)
+        ent[nome] = {'src': f'assets/gameplay/anim/agentes/{ag}/{nome}.webp', 'w': w, 'h': h,
+                     'px': round(pe_x, 1), 'py': h - 1, 'cx': round(pe_x, 1)}
+    _gravar_indice(ind)
+
+
+def importar_efeito(ag, nome, folha, n, fps=10):
+    """Quadros de um poder (fumaça, fogo, parede...): cada quadro no tamanho da
+    imagem parada de hoje, para o desenho do jogo não mudar de medida."""
+    base_man = _manifesto_atual().get('habilidades', {}).get(ag, {}).get(nome)
+    if not base_man:
+        sys.exit(f'{ag}/{nome} não existe no manifesto')
+    im = Image.open(folha).convert('RGBA')
+    fw = im.width // n
+    quadros = [im.crop((i * fw, 0, (i + 1) * fw, im.height)) for i in range(n)]
+    W, H = base_man['w'], base_man['h']
+    pasta = os.path.join(ANIM, 'habilidades', ag)
+    os.makedirs(pasta, exist_ok=True)
+    srcs = []
+    for i, q in enumerate(quadros):
+        q = redimensionar_rgba(q, W, H)
+        c = os.path.join(pasta, f'{nome}_{i + 1}.webp')
+        q.save(c, 'WEBP', quality=88, method=6)
+        srcs.append(f'assets/gameplay/anim/habilidades/{ag}/{nome}_{i + 1}.webp')
+    ind = _indice()
+    ind['habilidades'].setdefault(ag, {})[nome] = {'quadros': srcs, 'fps': fps}
+    _gravar_indice(ind)
+    fontes = os.path.join(BASE, 'fontes'); os.makedirs(fontes, exist_ok=True)
+    destino = os.path.join(fontes, f'hab_{ag}_{nome}_{n}q.png')
+    if os.path.abspath(folha) != os.path.abspath(destino):
+        Image.open(folha).save(destino)
+    print(f'  {ag}/{nome}: {n} quadros ({W}×{H}), {fps} por segundo')
 
 
 def mapa(m, pal):
@@ -325,7 +437,7 @@ def gravar_manifesto():
         k = ALTURA_PX / p0.height
         ent = {}
         an = ancoras(ag)
-        for q in QUADROS:
+        for q in list(dict.fromkeys(QUADROS + list(an.keys()))):
             c = os.path.join(pasta, ag, q + '.png')
             if q in an and os.path.exists(c):
                 im = Image.open(c); a = an[q]
@@ -449,6 +561,9 @@ def main():
         ag, folha, n = sys.argv[2], sys.argv[3], int(sys.argv[4])
         importar_animacao(ag, folha, n, sys.argv[5] if len(sys.argv) > 5 else 'passo')
         gravar_manifesto()
+    elif cmd == 'efeito':        # efeito <agente> <nome> <folha.png> <quadros> [fps]
+        importar_efeito(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]),
+                        int(sys.argv[6]) if len(sys.argv) > 6 else 10)
     elif cmd == 'agente':
         for ag in sys.argv[2:]:
             agente(ag, pal)

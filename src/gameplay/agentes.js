@@ -49,10 +49,22 @@ GP.temImagem = (grupo, id, peca) => {
   const g = GP.manifesto()[grupo] || {};
   return peca ? !!(g[id] && g[id][peca]) : !!g[id];
 };
+GP.anim = () => (typeof IMAGENS_ANIM !== 'undefined' ? IMAGENS_ANIM : null);
 GP.agenteImg = (id, peca) => {
   const px = GP.pixel(), p = px && px.agentes[id];
   if (p && p[peca]) return p[peca];
+  const an = GP.anim(), a = an && an.agentes[id];
+  if (a && a[peca] && !px) return a[peca];
   return ((GP.manifesto().agentes || {})[id] || {})[peca] || null;
+};
+/* quantos quadros numerados (base1, base2...) o agente tem; 0 se nenhum */
+GP._nQuadros = {};
+GP.quadrosDe = function (id, base) {
+  const ch = id + '|' + base + '|' + (GP.ARTE_PIXEL ? 1 : 0);
+  if (GP._nQuadros[ch] != null) return GP._nQuadros[ch];
+  let n = 0;
+  while (n < 16 && GP.agenteImg(id, base + (n + 1))) n++;
+  return (GP._nQuadros[ch] = n);
 };
 /* pré-carrega tudo de um agente (para não piscar no primeiro quadro) */
 GP.precarregarAgente = function (id) {
@@ -60,16 +72,38 @@ GP.precarregarAgente = function (id) {
   for (const k in a) GP.imagem(a[k].src);
 };
 GP.quadrosDePasso = function (id) {
-  let n = 2;
-  while (n < 8 && GP.agenteImg(id, 'passo' + (n + 1))) n++;
-  return n;
+  return Math.max(2, Math.min(8, GP.quadrosDe(id, 'passo')));
 };
 /* qual quadro mostrar agora (não muda o estado: só lê) */
 GP.quadroDoAgente = function (o, t) {
-  if (!o.vivo) return 'caido';
-  if (t - o.ultimoTiro < 0.12) return 'tiro';
+  const id = o.agente;
+  if (!o.vivo) {
+    /* morte: a queda toca uma vez (12 quadros por segundo) e fica no último */
+    const n = GP.quadrosDe(id, 'morte');
+    if (!n) return 'caido';
+    return 'morte' + Math.min(n, 1 + Math.floor(Math.max(0, t - (o._morreuEm || t)) * 12));
+  }
+  const ef = o.ef || {};
+  if (ef.dash && t < ef.dash.ate) {
+    const n = GP.quadrosDe(id, 'arrancada');
+    if (n) { const t0 = ef.dash.t0 || ef.dash.ate - 0.25; return 'arrancada' + Math.min(n, 1 + Math.floor((t - t0) / Math.max(0.05, ef.dash.ate - t0) * n)); }
+  }
+  if (o._habEm != null && t - o._habEm < 0.45) {
+    const n = GP.quadrosDe(id, 'habilidade');
+    if (n) return 'habilidade' + Math.min(n, 1 + Math.floor((t - o._habEm) / 0.45 * n));
+  }
+  if (t - o.ultimoTiro < 0.12) {
+    const n = GP.quadrosDe(id, 'tiro');
+    return n ? 'tiro' + (1 + Math.floor(t * 18) % n) : 'tiro';
+  }
   const vel = Math.hypot(o.vx, o.vy);
-  if (vel < 0.6) return 'parado';
+  if (vel < 0.6) {
+    /* parado: respiração lenta; cada boneco num ponto do ciclo */
+    const n = GP.quadrosDe(id, 'parado');
+    if (!n) return 'parado';
+    const fase = ((o.id || '').length * 7 + (o.id || '').charCodeAt(0) || 0) % n;
+    return 'parado' + (1 + (Math.floor(t * 6) + fase) % n);
+  }
   /* caminhada com quantos quadros o agente tiver (passo1, passo2, ... passo8):
      o ciclo inteiro dura o mesmo, cada quadro fica menos tempo na tela */
   const n = GP.quadrosDePasso(o.agente);
