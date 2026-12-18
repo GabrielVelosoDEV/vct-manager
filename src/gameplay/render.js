@@ -406,7 +406,9 @@ GP.render = function (R, J, cam, ui) {
   }
   g.drawImage(R.arte.tela, sx, sy, vw * S, vh * S, 0, 0, Wc, Hc);
   g.imageSmoothingEnabled = true;
-  g.setTransform(esc, 0, 0, esc, Wc / 2 - cam.x * esc, Hc / 2 - cam.y * esc);
+  const VM = GP.vidaMapa, [tx, ty] = VM ? VM.tremorAgora(J.t) : [0, 0];
+  g.setTransform(esc, 0, 0, esc, Wc / 2 - (cam.x + tx) * esc, Hc / 2 - (cam.y + ty) * esc);
+  if (VM) VM.chao(g, J);
 
   if (GP.desenharMecanicas) GP.desenharMecanicas(g, J);
   if (GP.desenharHabilidades) GP.desenharHabilidades(g, J);
@@ -430,8 +432,9 @@ GP.render = function (R, J, cam, ui) {
     if (!vis) continue;
     const a = 1 - (J.t - t.t) / 0.25;
     g.strokeStyle = t.time === eu.time ? `rgba(255,236,170,${0.85 * a})` : `rgba(255,120,120,${0.85 * a})`;
-    g.lineWidth = 0.06;
+    g.lineWidth = 0.04;
     g.beginPath(); g.moveTo(t.x0, t.y0); g.lineTo(t.x1, t.y1); g.stroke();
+    if (VM && !t.hab) VM.rastro(g, t, J.t, t.time === eu.time ? '255,245,200' : '255,170,160');
     if (J.t - t.t < 0.05) { g.fillStyle = 'rgba(255,230,160,.9)'; g.beginPath(); g.arc(t.x0, t.y0, 0.22, 0, Math.PI * 2); g.fill(); }
   }
   for (const k of J.marcas) if (k.tipo === 'parede') {
@@ -457,6 +460,7 @@ GP.render = function (R, J, cam, ui) {
   if (!eu.vivo) GP._corpo(g, eu, J.t);
   /* atrás da parede: aparece, mas meio apagado (dá para ver, não para acertar) */
   for (const o of vivos) GP._agente(g, o, o === eu ? '#18e5b4' : o.time === eu.time ? '#5aa9ff' : '#ff4655', o === eu || o._naLinha !== false ? 1 : 0.45, J.t);
+  if (VM) VM.ar(g, J);
 
   if (GP.desenharDicaDeUso) GP.desenharDicaDeUso(g, J);
   /* números de dano e marcas de acerto (por cima da névoa) */
@@ -579,6 +583,12 @@ GP._sprite = function (g, o, cor, t, quadro) {
   if (GP.ARTE_PIXEL) g.imageSmoothingEnabled = Math.abs(g.getTransform().a) * ent2.h * k2 / img2.naturalHeight < 0.98;
   if (quadro === 'caido' && !mv.ent) g.drawImage(img2, -ent2.cx * k2, -ent2.py * k2, ent2.w * k2, ent2.h * k2);
   else g.drawImage(img2, -ent2.px * k2, -ent2.py * k2, ent2.w * k2, ent2.h * k2);
+  /* levou tiro: pisca claro por um instante */
+  const lv = GP.vidaMapa && o.vivo ? GP.vidaMapa.levouHa(o, t) : 9;
+  if (lv < 0.1) {
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= 0.55 * (1 - lv / 0.1);
+    g.drawImage(img2, -ent2.px * k2, -ent2.py * k2, ent2.w * k2, ent2.h * k2); g.restore();
+  }
   /* tiro: clarão na boca da arma */
   if (mv.boca) {
     const a = mv.boca, bx = 0.95, by = -1.3;
